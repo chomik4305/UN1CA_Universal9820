@@ -151,6 +151,16 @@ fi
 #     Boolean which describes whether the device has dynamic partitions support.
 #     Defaults to false.
 #
+#   TARGET_RETROFIT_DYNAMIC_PARTITIONS
+#     Enable dynamic partitions spanning existing block devices. Defaults to false.
+#
+#   TARGET_SUPER_PARTITION_METADATA_DEVICE
+#     Physical device holding LP metadata, required for retrofit targets.
+#
+#   TARGET_SUPER_PARTITION_BLOCK_DEVICES
+#     Space-separated backing devices, metadata device first. Each requires
+#     TARGET_<DEVICE>_PARTITION_SIZE in bytes for retrofit targets.
+#
 #   TARGET_SUPER_PARTITION_SIZE
 #     Integer containing the size in bytes of the target device super partition size, which can be checked using the lpdump tool.
 #     Required if TARGET_USE_DYNAMIC_PARTITIONS is set to true.
@@ -168,31 +178,31 @@ fi
 #
 #   TARGET_SYSTEM_PARTITION_SIZE
 #     Integer containing the size in bytes of the target device system partition size.
-#     Unused if TARGET_USE_DYNAMIC_PARTITIONS is set to true.
+#     Also used for physical backing devices on retrofit targets.
 #
 #   TARGET_VENDOR_PARTITION_SIZE
 #     Integer containing the size in bytes of the target device vendor partition size.
-#     Unused if TARGET_USE_DYNAMIC_PARTITIONS is set to true.
+#     Also used for physical backing devices on retrofit targets.
 #
 #   TARGET_PRODUCT_PARTITION_SIZE
 #     Integer containing the size in bytes of the target device product partition size.
-#     Unused if TARGET_USE_DYNAMIC_PARTITIONS is set to true.
+#     Also used for physical backing devices on retrofit targets.
 #
 #   TARGET_ODM_PARTITION_SIZE
 #     Integer containing the size in bytes of the target device odm partition size.
-#     Unused if TARGET_USE_DYNAMIC_PARTITIONS is set to true.
+#     Also used for physical backing devices on retrofit targets.
 #
 #   TARGET_VENDOR_DLKM_PARTITION_SIZE
 #     Integer containing the size in bytes of the target device vendor_dlkm partition size.
-#     Unused if TARGET_USE_DYNAMIC_PARTITIONS is set to true.
+#     Also used for physical backing devices on retrofit targets.
 #
 #   TARGET_ODM_DLKM_PARTITION_SIZE
 #     Integer containing the size in bytes of the target device odm_dlkm partition size.
-#     Unused if TARGET_USE_DYNAMIC_PARTITIONS is set to true.
+#     Also used for physical backing devices on retrofit targets.
 #
 #   TARGET_SYSTEM_DLKM_PARTITION_SIZE
 #     Integer containing the size in bytes of the target device system_dlkm partition size.
-#     Unused if TARGET_USE_DYNAMIC_PARTITIONS is set to true.
+#     Also used for physical backing devices on retrofit targets.
 #
 #   TARGET_OS_SINGLE_SYSTEM_IMAGE
 #     String containing the target device SSI, it must match the `ro.build.product` prop.
@@ -507,8 +517,17 @@ fi
     GET_BUILD_VAR "TARGET_VENDOR_BOOT_PARTITION_SIZE" "none"
     GET_BUILD_VAR "TARGET_CACHE_PARTITION_SIZE" "none"
     GET_BUILD_VAR "TARGET_USE_DYNAMIC_PARTITIONS" "false"
+    GET_BUILD_VAR "TARGET_RETROFIT_DYNAMIC_PARTITIONS" "false"
     if ${TARGET_USE_DYNAMIC_PARTITIONS:-false}; then
         GET_BUILD_VAR "TARGET_SUPER_PARTITION_SIZE"
+        if ${TARGET_RETROFIT_DYNAMIC_PARTITIONS:-false}; then
+            GET_BUILD_VAR "TARGET_SUPER_PARTITION_METADATA_DEVICE"
+            GET_BUILD_VAR "TARGET_SUPER_PARTITION_BLOCK_DEVICES"
+
+            for d in $TARGET_SUPER_PARTITION_BLOCK_DEVICES; do
+                GET_BUILD_VAR "TARGET_$(tr "[:lower:]" "[:upper:]" <<< "$d")_PARTITION_SIZE"
+            done
+        fi
         GET_BUILD_VAR "SOURCE_SUPER_GROUP_NAME"
         GET_BUILD_VAR "TARGET_SUPER_GROUP_NAME" "$SOURCE_SUPER_GROUP_NAME"
         GET_BUILD_VAR "TARGET_$(tr "[:lower:]" "[:upper:]" <<< "${TARGET_SUPER_GROUP_NAME:-$SOURCE_SUPER_GROUP_NAME}")_SIZE"

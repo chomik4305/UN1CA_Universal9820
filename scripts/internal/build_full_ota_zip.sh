@@ -127,6 +127,7 @@ GENERATE_UPDATER_SCRIPT()
 
     {
         PRINT_ASSERTIONS "$BUILD_INFO" || exit 1
+        PRINT_SUPER_ASSERTIONS "$BUILD_INFO" || exit 1
 
         PRINT_HEADER "$BUILD_INFO" || exit 1
 
