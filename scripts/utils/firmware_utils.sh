@@ -46,39 +46,44 @@ COMPARE_SEC_BUILD_VERSION()
     return 0
 }
 
-# EXTRACT_FILE_FROM_TAR <tar> <file>
+# EXTRACT_FILE_FROM_TAR <tar> <file> [output dir]
 # Extract the desired file from the supplied tar archive.
 EXTRACT_FILE_FROM_TAR()
 {
-    _CHECK_NON_EMPTY_PARAM "MODEL" "$MODEL" || return 1
-    _CHECK_NON_EMPTY_PARAM "CSC" "$CSC" || return 1
     _CHECK_NON_EMPTY_PARAM "TAR" "$1" || return 1
     _CHECK_NON_EMPTY_PARAM "FILE" "$2" || return 1
 
     local TAR="$1"
     local FILE="$2"
+    local OUTPUT_DIR="$3"
+
+    if [ ! "$OUTPUT_DIR" ]; then
+        _CHECK_NON_EMPTY_PARAM "MODEL" "$MODEL" || return 1
+        _CHECK_NON_EMPTY_PARAM "CSC" "$CSC" || return 1
+        OUTPUT_DIR="$FW_DIR/${MODEL}_${CSC}"
+    fi
 
     if [ ! -f "$TAR" ]; then
         LOGE "File not found: ${TAR//$SRC_DIR\//}"
         return 1
     fi
 
-    [ -f "$FW_DIR/${MODEL}_${CSC}/$FILE" ] && rm -rf "$FW_DIR/${MODEL}_${CSC}/$FILE"
-    [ -f "$FW_DIR/${MODEL}_${CSC}/$FILE.ext4" ] && rm -rf "$FW_DIR/${MODEL}_${CSC}/$FILE.ext4"
-    [ -f "$FW_DIR/${MODEL}_${CSC}/$FILE.lz4" ] && rm -rf "$FW_DIR/${MODEL}_${CSC}/$FILE.lz4"
+    [ -f "$OUTPUT_DIR/$FILE" ] && rm -rf "$OUTPUT_DIR/$FILE"
+    [ -f "$OUTPUT_DIR/$FILE.ext4" ] && rm -rf "$OUTPUT_DIR/$FILE.ext4"
+    [ -f "$OUTPUT_DIR/$FILE.lz4" ] && rm -rf "$OUTPUT_DIR/$FILE.lz4"
 
     if FILE_EXISTS_IN_TAR "$TAR" "$FILE"; then
         LOG "- Extracting $FILE..."
-        EVAL "tar xf \"$TAR\" -C \"$FW_DIR/${MODEL}_${CSC}\" \"$FILE\"" || return 1
+        EVAL "tar xf \"$TAR\" -C \"$OUTPUT_DIR\" \"$FILE\"" || return 1
     elif FILE_EXISTS_IN_TAR "$TAR" "$FILE.ext4"; then
         LOG "- Extracting $FILE.ext4..."
-        EVAL "tar xf \"$TAR\" -C \"$FW_DIR/${MODEL}_${CSC}\" \"$FILE.ext4\"" || return 1
-        EVAL "mv -f \"$FW_DIR/${MODEL}_${CSC}/$FILE.ext4\" \"$FW_DIR/${MODEL}_${CSC}/$FILE\"" || return 1
+        EVAL "tar xf \"$TAR\" -C \"$OUTPUT_DIR\" \"$FILE.ext4\"" || return 1
+        EVAL "mv -f \"$OUTPUT_DIR/$FILE.ext4\" \"$OUTPUT_DIR/$FILE\"" || return 1
     elif FILE_EXISTS_IN_TAR "$TAR" "$FILE.lz4"; then
         LOG "- Extracting $FILE.lz4..."
-        EVAL "tar xf \"$TAR\" -C \"$FW_DIR/${MODEL}_${CSC}\" \"$FILE.lz4\"" || return 1
+        EVAL "tar xf \"$TAR\" -C \"$OUTPUT_DIR\" \"$FILE.lz4\"" || return 1
         LOG "- Decompressing $FILE.lz4..."
-        EVAL "lz4 -d --rm \"$FW_DIR/${MODEL}_${CSC}/$FILE.lz4\" \"$FW_DIR/${MODEL}_${CSC}/$FILE\"" || return 1
+        EVAL "lz4 -d --rm \"$OUTPUT_DIR/$FILE.lz4\" \"$OUTPUT_DIR/$FILE\"" || return 1
     fi
 
     return 0
