@@ -111,12 +111,19 @@ COPY_SOURCE_FIRMWARE()
 COPY_TARGET_FIRMWARE()
 {
     local TARGET_FOLDERS="odm odm_dlkm system_dlkm vendor vendor_dlkm"
+    local firmware_path firmware_label
     for f in $TARGET_FOLDERS; do
-        if [ -d "$FW_DIR/$TARGET_FIRMWARE_PATH/$f" ]; then
-            LOG "- Copying /$f from target firmware"
-            EVAL "rsync -a --mkpath --delete \"$FW_DIR/$TARGET_FIRMWARE_PATH/$f\" \"$WORK_DIR\"" || exit 1
-            EVAL "cp -a \"$FW_DIR/$TARGET_FIRMWARE_PATH/file_context-$f\" \"$WORK_DIR/configs/file_context-$f\"" || exit 1
-            EVAL "cp -a \"$FW_DIR/$TARGET_FIRMWARE_PATH/fs_config-$f\" \"$WORK_DIR/configs/fs_config-$f\"" || exit 1
+        firmware_path="$TARGET_FIRMWARE_PATH"
+        firmware_label="target firmware"
+        if [[ "$f" == "odm" ]] && ${TARGET_RETROFIT_DYNAMIC_PARTITIONS:-false}; then
+            firmware_path="$SOURCE_FIRMWARE_PATH"
+            firmware_label="source firmware"
+        fi
+        if [ -d "$FW_DIR/$firmware_path/$f" ]; then
+            LOG "- Copying /$f from $firmware_label"
+            EVAL "rsync -a --mkpath --delete \"$FW_DIR/$firmware_path/$f\" \"$WORK_DIR\"" || exit 1
+            EVAL "cp -a \"$FW_DIR/$firmware_path/file_context-$f\" \"$WORK_DIR/configs/file_context-$f\"" || exit 1
+            EVAL "cp -a \"$FW_DIR/$firmware_path/fs_config-$f\" \"$WORK_DIR/configs/fs_config-$f\"" || exit 1
             if [[ "$f" == "vendor" ]]; then
                 LOG_STEP_IN
                 SET_PROP "vendor" "ro.config.ringtone" "$(GET_PROP "$FW_DIR/$SOURCE_FIRMWARE_PATH/vendor/build.prop" "ro.config.ringtone")"

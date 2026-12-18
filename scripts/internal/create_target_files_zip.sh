@@ -15,11 +15,19 @@ BUILD_SUPER_EMPTY()
     CMD="lpmake"
     # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/build_super_image.py#75
     CMD+=" --metadata-size \"65536\""
-    # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/core/config.mk#1033
-    CMD+=" --super-name \"super\""
     # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/build_super_image.py#85
     CMD+=" --metadata-slots \"2\""
-    CMD+=" --device \"super:$TARGET_SUPER_PARTITION_SIZE\""
+    if ${TARGET_RETROFIT_DYNAMIC_PARTITIONS:-false}; then
+        local device size
+        CMD+=" --super-name \"$TARGET_SUPER_PARTITION_METADATA_DEVICE\""
+        for device in $TARGET_SUPER_PARTITION_BLOCK_DEVICES; do
+            size="$(_GET_PARTITION_SIZE "$device")" || exit 1
+            CMD+=" --device \"$device:$size\""
+        done
+    else
+        CMD+=" --super-name \"super\""
+        CMD+=" --device \"super:$TARGET_SUPER_PARTITION_SIZE\""
+    fi
     CMD+=" --group \"$TARGET_SUPER_GROUP_NAME:$(GET_SUPER_GROUP_SIZE)\""
     if [ -f "$TMP_DIR/system.img" ]; then
         CMD+=" --partition \"system:readonly:0:$TARGET_SUPER_GROUP_NAME\""
@@ -86,6 +94,12 @@ GENERATE_BUILD_INFO()
         echo "use_dynamic_partitions=$TARGET_USE_DYNAMIC_PARTITIONS"
         if $TARGET_USE_DYNAMIC_PARTITIONS; then
             echo "super_partition_size=$TARGET_SUPER_PARTITION_SIZE"
+            if ${TARGET_RETROFIT_DYNAMIC_PARTITIONS:-false}; then
+                echo "super_metadata_device=$TARGET_SUPER_PARTITION_METADATA_DEVICE"
+                for device in $TARGET_SUPER_PARTITION_BLOCK_DEVICES; do
+                    echo "super_backing=$device:$(_GET_PARTITION_SIZE "$device")"
+                done
+            fi
             echo "super_partition_group=$TARGET_SUPER_GROUP_NAME"
             echo "super_${TARGET_SUPER_GROUP_NAME}_group_size=$(GET_SUPER_GROUP_SIZE)"
         fi

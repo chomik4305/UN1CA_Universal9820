@@ -223,6 +223,7 @@ GENERATE_UPDATER_SCRIPT()
 
     {
         PRINT_ASSERTIONS "$TARGET_BUILD_INFO" || exit 1
+        PRINT_SUPER_ASSERTIONS "$TARGET_BUILD_INFO" || exit 1
 
         PRINT_HEADER "$TARGET_BUILD_INFO" || exit 1
 
@@ -422,6 +423,13 @@ VERIFY_SOURCE_COMPATIBILITY()
 
     if [[ "$SOURCE_DEVICE" != "$TARGET_DEVICE" ]]; then
         LOGE "Source device ($SOURCE_DEVICE) does not match target device ($TARGET_DEVICE)"
+        exit 1
+    fi
+
+    local layout='^(use_dynamic_partitions|super_metadata_device|super_backing)='
+    if ! diff -q <(grep -E "$layout" <<< "$SOURCE_BUILD_INFO") \
+                 <(grep -E "$layout" <<< "$TARGET_BUILD_INFO") > /dev/null; then
+        LOGE "Partition layout changed. Build a full OTA."
         exit 1
     fi
 

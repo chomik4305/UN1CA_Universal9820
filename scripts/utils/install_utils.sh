@@ -21,6 +21,19 @@ _GET_PARTITION_SIZE()
 }
 # ]
 
+# Check physical backing sizes before mapping or updating logical partitions.
+PRINT_SUPER_ASSERTIONS()
+{
+    local key device size
+    while IFS='=:' read -r key device size; do
+        [[ "$key" == super_backing ]] || continue
+        [[ "$device" =~ ^[a-z0-9_]+$ && "$size" =~ ^[0-9]+$ ]] || return 1
+        # Evaluate blockdev in recovery when the installer runs.
+        # shellcheck disable=SC2016
+        printf 'assert(run_program("/system/bin/sh", "-c", "test $(blockdev --getsize64 /dev/block/by-name/%s) = %s") == "0" || abort("Unexpected physical %s size. Stock layout required."));\n' "$device" "$size" "$device"
+    done <<< "$1"
+}
+
 # GET_DEVICE_FROM_MOUNTPOINT <mountpoint>
 # Returns the device path for the supplied mountpoint.
 GET_DEVICE_FROM_MOUNTPOINT()
