@@ -1,0 +1,4 @@
+id=legacy_csc
+name=Legacy CSC
+author=chomik4305
+description=Installs G998B OMC packs for legacy devices and devices with retrofitted dynamic partitions
