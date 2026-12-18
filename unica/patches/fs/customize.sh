@@ -3,18 +3,33 @@ PARTITIONS_LIST="system vendor product system_ext odm vendor_dlkm odm_dlkm syste
 
 PATCH_FSTAB()
 {
-    local f
+    local f log_path
+    local partitions="${PARTITIONS_LIST// /|}"
+    local -a retrofit=()
+
+    if ${TARGET_RETROFIT_DYNAMIC_PARTITIONS:-false}; then
+        retrofit=(-e "
+            /^[[:space:]]*#/b
+            s@^[[:space:]]*\S+\s+/($partitions)\s+\S+\s+\S+\s+@\1\t/\1\t$TARGET_OS_FILE_SYSTEM_TYPE\tro\t@
+            t flags
+            s@^[[:space:]]*(\S*/)?system\s+/\s+\S+\s+\S+\s+@system\t/\t$TARGET_OS_FILE_SYSTEM_TYPE\tro\t@
+            T
+            :flags
+            /^(\S+\s+){4}(\S+,)?logical(,|\s|$)/!s/^(\S+\s+){4}\S+/&,logical/
+            /^(\S+\s+){4}(\S+,)?first_stage_mount(,|\s|$)/!s/^(\S+\s+){4}\S+/&,first_stage_mount/
+        ")
+    fi
 
     while IFS= read -r f; do
         if [[ "$f" == *"emmc" ]] || [[ "$f" == *"ramplus" ]]; then
             continue
         fi
-        if sed -E -i \
-            -e "/^[^[:space:]]+[[:space:]]+\/(${PARTITIONS_LIST// /|})[[:space:]]+/ s/^([^[:space:]]+[[:space:]]+[^[:space:]]+)[[:space:]]+[^[:space:]]+[[:space:]]+/\1\t$TARGET_OS_FILE_SYSTEM_TYPE\t/" \
-            -e "/^[^[:space:]]+[[:space:]]+\/(${PARTITIONS_LIST// /|})[[:space:]]+/ s/^([^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+[^[:space:]]+)[[:space:]]+[^[:space:]]+[[:space:]]+/\1\tro\t/" \
-            "$f"; then
-            LOG "- Patching $(sed -e "s|$WORK_DIR||g" -e "s|$TMP_DIR/out/ramdisk_extracted|$BOOT_FILE|g" <<< "$f")"
-        fi
+        EVAL "$(printf '%q ' sed -E -i "${retrofit[@]}" \
+            -e "/^[^[:space:]]+[[:space:]]+\/($partitions)[[:space:]]+/ s/^([^[:space:]]+[[:space:]]+[^[:space:]]+)[[:space:]]+[^[:space:]]+[[:space:]]+/\1\t$TARGET_OS_FILE_SYSTEM_TYPE\t/" \
+            -e "/^[^[:space:]]+[[:space:]]+\/($partitions)[[:space:]]+/ s/^([^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+[^[:space:]]+)[[:space:]]+[^[:space:]]+[[:space:]]+/\1\tro\t/" \
+            "$f")" || ABORT "Failed to patch fstab: $f"
+        log_path="${f//"$WORK_DIR"/}"
+        LOG "- Patching ${log_path//"$TMP_DIR/out/ramdisk_extracted"/$BOOT_FILE}"
         EVAL "uniq \"$f\" \"$TMP_DIR/tmp\" && mv -f \"$TMP_DIR/tmp\" \"$f\""
     done < <(find "$1" -type f -name "fstab.*")
 }
