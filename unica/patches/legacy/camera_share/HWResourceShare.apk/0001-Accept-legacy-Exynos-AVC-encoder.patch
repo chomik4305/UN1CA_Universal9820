@@ -1,0 +1,30 @@
+From 17108dba0f45f0c210d2ccbcfea739dd2116f116 Mon Sep 17 00:00:00 2001
+From: chomik4305 <chomikchomik000@gmail.com>
+Date: Sat, 19 Dec 2026 01:05:17 +0100
+Subject: [PATCH] Accept the legacy Exynos AVC encoder in Camera Share
+
+---
+ smali/u1/p.smali |   11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/smali/u1/p.smali b/smali/u1/p.smali
+--- a/smali/u1/p.smali
++++ b/smali/u1/p.smali
+@@ -403,6 +403,17 @@
+ 
+     check-cast v9, Ljava/lang/String;
+ 
++    const-string v11, "OMX.Exynos.AVC.Encoder"
++
++    invoke-virtual {v11, v9}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v11
++
++    if-eqz v11, :classify_video_encoder
++
++    const-string v9, "c2.exynos.h264.encoder"
++
++    :classify_video_encoder
+     invoke-virtual {v9}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+ 
+     const/4 v10, -0x1
