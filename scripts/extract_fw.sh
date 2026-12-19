@@ -89,6 +89,14 @@ EXTRACT_OS_PARTITIONS()
     else
         for f in $FILES; do
             EXTRACT_FILE_FROM_TAR "$AP_TAR" "$f" || exit 1
+            # Some legacy firmware ships product and its OMC layouts in CSC.
+            if [[ "$f" == "product.img" && ! -f "$FW_DIR/${MODEL}_${CSC}/$f" ]]; then
+                local CSC_TAR
+                CSC_TAR="$(find "$ODIN_DIR/${MODEL}_${CSC}" -type f -name "CSC_*.md5" | sort -r | head -n 1)"
+                if [ "$CSC_TAR" ]; then
+                    EXTRACT_FILE_FROM_TAR "$CSC_TAR" "$f" || exit 1
+                fi
+            fi
             [ -f "$FW_DIR/${MODEL}_${CSC}/$f" ] || continue
             UNSPARSE_IMAGE "$FW_DIR/${MODEL}_${CSC}/$f" || exit 1
             STORE_OS_PARTITION_METADATA "$FW_DIR/${MODEL}_${CSC}/$f"
