@@ -1,0 +1,63 @@
+From 0f9c01e9a2b9001288fc1b0df7d5d4ab68d42e70 Mon Sep 17 00:00:00 2001
+From: chomik4305 <chomikchomik000@gmail.com>
+Date: Sun, 20 Dec 2026 18:27:09 +0100
+Subject: [PATCH] Set up SurfaceFlinger cpuset and late mounts on Exynos 9820
+
+---
+ vendor/etc/init/init.exynos9820.rc | 29 ++++++++++++++++++++++-------
+ 1 file changed, 22 insertions(+), 7 deletions(-)
+
+diff --git a/vendor/etc/init/init.exynos9820.rc b/vendor/etc/init/init.exynos9820.rc
+index 355c8b6..9fb1f47 100644
+--- a/vendor/etc/init/init.exynos9820.rc
++++ b/vendor/etc/init/init.exynos9820.rc
+@@ -23,4 +23,15 @@ on init
+     symlink /dev/block/platform/13d60000.ufs/by-name/persistent /dev/block/persistent
+ 
++    # SurfaceFlinger GPIS changes the mask of this child cpuset.
++    mkdir /dev/cpuset/sf 0755 system system
++    copy /dev/cpuset/mems /dev/cpuset/sf/mems
++    copy /dev/cpuset/cpus /dev/cpuset/sf/cpus
++    chown system system /dev/cpuset/sf/tasks
++    chown system system /dev/cpuset/sf/cgroup.procs
++    chown system system /dev/cpuset/sf/cpus
++    chmod 0664 /dev/cpuset/sf/tasks
++    chmod 0664 /dev/cpuset/sf/cgroup.procs
++    chmod 0664 /dev/cpuset/sf/cpus
++
+     # EAS stune boosting interfaces
+     chown system system /dev/stune/top-app/schedtune.boost
+@@ -667,10 +678,10 @@ on boot
+     chown system system /dev/cpuset/restricted/cpus
+     chown system system /dev/cpuset/cpus
+-    chmod 664 /dev/cpuset/top-app/cpus
+-    chmod 664 /dev/cpuset/foreground/cpus
+-    chmod 664 /dev/cpuset/background/cpus
+-    chmod 664 /dev/cpuset/system-background/cpus
+-    chmod 664 /dev/cpuset/restricted/cpus
+-    chmod 664 /dev/cpuset/cpus
++    chmod 0664 /dev/cpuset/top-app/cpus
++    chmod 0664 /dev/cpuset/foreground/cpus
++    chmod 0664 /dev/cpuset/background/cpus
++    chmod 0664 /dev/cpuset/system-background/cpus
++    chmod 0664 /dev/cpuset/restricted/cpus
++    chmod 0664 /dev/cpuset/cpus
+     write /dev/cpuset/top-app/cpus 0-7
+     write /dev/cpuset/foreground/cpus 0-2,4-7
+@@ -1000,5 +1011,5 @@ on property:vold.decrypt=trigger_restart_framework
+ 
+ on fs
+-    mount_all /vendor/etc/fstab.exynos9820
++    mount_all /vendor/etc/fstab.exynos9820 --early
+     # We need to seperate mounting SEC_EFS partition from fstab file due to GSI image loading case
+     wait /dev/block/platform/13d60000.ufs/by-name/sec_efs
+@@ -1125,2 +1136,6 @@ service pageboostd /system/bin/pageboostd
+     disabled
+ 
++# Keystore2 and the vendor Keymaster service run in early_hal.
++on late-fs
++    class_start early_hal
++    mount_all /vendor/etc/fstab.exynos9820 --late
+-- 
+2.43.0
+

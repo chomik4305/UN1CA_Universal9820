@@ -1,0 +1,2 @@
+# Disable A2DP Offload
+persist.bluetooth.a2dp_offload.disabled=true

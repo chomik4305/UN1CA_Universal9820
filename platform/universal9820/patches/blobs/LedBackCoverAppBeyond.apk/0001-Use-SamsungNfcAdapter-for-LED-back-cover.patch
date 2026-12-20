@@ -1,0 +1,628 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: chomik4305 <chomikchomik000@gmail.com>
+Date: Sun, 27 Dec 2026 15:10:30 +0100
+Subject: [PATCH] Use SamsungNfcAdapter for LED back cover
+
+---
+ AndroidManifest.xml                           |  1 +
+ smali/b/b/a/a/a/a/f.smali                     |  4 +-
+ smali/b/b/a/a/a/c/e.smali                     | 46 +++++-----
+ .../app/MainSettingActivity.smali             | 38 ++++-----
+ .../service/LCoverFOTAUpdate$b.smali          |  6 +-
+ .../service/LCoverFOTAUpdate$e.smali          | 12 +--
+ .../service/LCoverFOTAUpdate$f.smali          |  4 +-
+ .../service/LCoverFOTAUpdate.smali            | 83 ++++---------------
+ .../service/LightControlReceiver.smali        |  4 +-
+ 9 files changed, 74 insertions(+), 124 deletions(-)
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index c0def0e..afcc700 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -60,6 +60,7 @@
+         <meta-data android:name="android.max_aspect" android:value="2.1"/>
+         <activity android:configChanges="locale|keyboardHidden|orientation|screenLayout|smallestScreenSize|density" android:exported="false" android:launchMode="singleTask" android:name="com.samsung.android.app.ledbackcover.app.EmoticonActivity" android:resizeableActivity="true"/>
+         <provider android:authorities="com.samsung.android.app.ledbackcover.lifecycle-process" android:exported="false" android:multiprocess="true" android:name="androidx.lifecycle.ProcessLifecycleOwnerInitializer"/>
++        <uses-library android:name="com.samsung.android.nfc.adapter" android:required="false"/>
+         <uses-library android:name="secvision" android:required="false"/>
+         <uses-library android:name="saiv" android:required="false"/>
+         <meta-data android:name="SPDE.build.signature" android:value="fc6990510ca2d6f7c6e27d8bdf9febfd89f48d5c/88117713/release/LedBackCoverApp-900000-9.5.02"/>
+diff --git a/smali/b/b/a/a/a/a/f.smali b/smali/b/b/a/a/a/a/f.smali
+index e69dbcb..b3bab60 100644
+--- a/smali/b/b/a/a/a/a/f.smali
++++ b/smali/b/b/a/a/a/a/f.smali
+@@ -2103,11 +2103,11 @@
+ 
+     invoke-static {v0, v1}, Lb/b/a/a/a/a/c;->a(Ljava/lang/String;Ljava/lang/String;)V
+ 
+-    invoke-static {p0}, Landroid/nfc/NfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Landroid/nfc/NfcAdapter;
++    invoke-static {p0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object p0
+ 
+-    invoke-virtual {p0}, Landroid/nfc/NfcAdapter;->semStopLedCoverMode()Z
++    invoke-virtual {p0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->stopLedCover()Z
+ 
+     return-void
+ .end method
+diff --git a/smali/b/b/a/a/a/c/e.smali b/smali/b/b/a/a/a/c/e.smali
+index cd39089..fcd501b 100644
+--- a/smali/b/b/a/a/a/c/e.smali
++++ b/smali/b/b/a/a/a/c/e.smali
+@@ -7,4 +7,4 @@
+-.method public static a(Landroid/nfc/NfcAdapter;Ljava/lang/String;)Z
++.method public static a(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;Ljava/lang/String;)Z
+     .locals 5
+ 
+     const-string v0, "[LED_BACK]CoverFotaTest"
+@@ -44,7 +44,7 @@
+ 
+     invoke-static {v0, v2}, Lb/b/a/a/a/a/c;->a(Ljava/lang/String;Ljava/lang/String;)V
+ 
+-    invoke-virtual {p0, p1}, Landroid/nfc/NfcAdapter;->semTransceiveDataWithLedCover([B)[B
++    invoke-virtual {p0, p1}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->transceiveDataWithLedCover([B)[B
+ 
+     move-result-object p1
+ 
+@@ -74,19 +74,19 @@
+ 
+     sget-object p1, Lb/b/a/a/a/c/a;->f:[B
+ 
+-    invoke-virtual {p0, p1}, Landroid/nfc/NfcAdapter;->semTransceiveDataWithLedCover([B)[B
++    invoke-virtual {p0, p1}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->transceiveDataWithLedCover([B)[B
+ 
+     move-result-object p1
+ 
+-    invoke-static {p0}, Lb/b/a/a/a/c/e;->b(Landroid/nfc/NfcAdapter;)[B
++    invoke-static {p0}, Lb/b/a/a/a/c/e;->b(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)[B
+ 
+     move-result-object v1
+ 
+-    invoke-static {p0}, Lb/b/a/a/a/c/e;->a(Landroid/nfc/NfcAdapter;)[B
++    invoke-static {p0}, Lb/b/a/a/a/c/e;->a(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)[B
+ 
+-    invoke-static {p0}, Lb/b/a/a/a/c/e;->f(Landroid/nfc/NfcAdapter;)V
++    invoke-static {p0}, Lb/b/a/a/a/c/e;->f(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)V
+ 
+-    invoke-virtual {p0}, Landroid/nfc/NfcAdapter;->semStopLedCoverMode()Z
++    invoke-virtual {p0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->stopLedCover()Z
+ 
+     move-result p0
+ 
+@@ -199,7 +199,7 @@
+     return v0
+ .end method
+ 
+-.method public static a(Landroid/nfc/NfcAdapter;)[B
++.method public static a(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)[B
+     .locals 4
+ 
+     const-string v0, "[LED_BACK]CoverFotaTest"
+@@ -208,7 +208,7 @@
+ 
+     invoke-static {v0, v1}, Lb/b/a/a/a/a/c;->a(Ljava/lang/String;Ljava/lang/String;)V
+ 
+-    invoke-virtual {p0}, Landroid/nfc/NfcAdapter;->semStopLedCoverMode()Z
++    invoke-virtual {p0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->stopLedCover()Z
+ 
+     move-result v1
+ 
+@@ -228,7 +228,7 @@
+ 
+     invoke-static {v0, v1}, Lb/b/a/a/a/a/c;->a(Ljava/lang/String;Ljava/lang/String;)V
+ 
+-    invoke-virtual {p0}, Landroid/nfc/NfcAdapter;->semStartLedCoverMode()[B
++    invoke-virtual {p0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->startLedCover()[B
+ 
+     move-result-object p0
+ 
+@@ -437,12 +437,12 @@
+     return-object p0
+ .end method
+ 
+-.method public static b(Landroid/nfc/NfcAdapter;)[B
++.method public static b(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)[B
+     .locals 2
+ 
+     sget-object v0, Lb/b/a/a/a/c/a;->g:[B
+ 
+-    invoke-virtual {p0, v0}, Landroid/nfc/NfcAdapter;->semTransceiveDataWithLedCover([B)[B
++    invoke-virtual {p0, v0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->transceiveDataWithLedCover([B)[B
+ 
+     move-result-object p0
+ 
+@@ -594,12 +594,12 @@
+     return-object p0
+ .end method
+ 
+-.method public static c(Landroid/nfc/NfcAdapter;)[B
++.method public static c(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)[B
+     .locals 2
+ 
+     sget-object v0, Lb/b/a/a/a/c/a;->b:[B
+ 
+-    invoke-virtual {p0, v0}, Landroid/nfc/NfcAdapter;->semTransceiveDataWithLedCover([B)[B
++    invoke-virtual {p0, v0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->transceiveDataWithLedCover([B)[B
+ 
+     move-result-object p0
+ 
+@@ -628,7 +628,7 @@
+     return-object p0
+ .end method
+ 
+-.method public static d(Landroid/nfc/NfcAdapter;)Z
++.method public static d(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)Z
+     .locals 6
+ 
+     const-string v0, "[LED_BACK]CoverFotaTest"
+@@ -644,7 +644,7 @@
+     return v1
+ 
+     :cond_0
+-    invoke-virtual {p0}, Landroid/nfc/NfcAdapter;->semStartLedCoverMode()[B
++    invoke-virtual {p0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->startLedCover()[B
+ 
+     move-result-object v2
+ 
+@@ -682,7 +682,7 @@
+ 
+     if-ne v4, v5, :cond_2
+ 
+-    invoke-static {p0}, Lb/b/a/a/a/c/e;->c(Landroid/nfc/NfcAdapter;)[B
++    invoke-static {p0}, Lb/b/a/a/a/c/e;->c(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)[B
+ 
+     move-result-object v2
+ 
+@@ -711,7 +711,7 @@
+ 
+     sget-object v2, Lb/b/a/a/a/c/a;->c:[B
+ 
+-    invoke-virtual {p0, v2}, Landroid/nfc/NfcAdapter;->semTransceiveDataWithLedCover([B)[B
++    invoke-virtual {p0, v2}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->transceiveDataWithLedCover([B)[B
+ 
+     move-result-object p0
+ 
+@@ -769,12 +769,12 @@
+     return v1
+ .end method
+ 
+-.method public static e(Landroid/nfc/NfcAdapter;)[B
++.method public static e(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)[B
+     .locals 2
+ 
+     sget-object v0, Lb/b/a/a/a/c/a;->i:[B
+ 
+-    invoke-virtual {p0, v0}, Landroid/nfc/NfcAdapter;->semTransceiveDataWithLedCover([B)[B
++    invoke-virtual {p0, v0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->transceiveDataWithLedCover([B)[B
+ 
+     move-result-object p0
+ 
+@@ -803,7 +803,7 @@
+     return-object p0
+ .end method
+ 
+-.method public static f(Landroid/nfc/NfcAdapter;)V
++.method public static f(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)V
+     .locals 4
+ 
+     const-string v0, "[LED_BACK]CoverFotaTest"
+@@ -812,7 +812,7 @@
+ 
+     invoke-static {v0, v1}, Lb/b/a/a/a/a/c;->a(Ljava/lang/String;Ljava/lang/String;)V
+ 
+-    invoke-static {p0}, Lb/b/a/a/a/c/e;->e(Landroid/nfc/NfcAdapter;)[B
++    invoke-static {p0}, Lb/b/a/a/a/c/e;->e(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)[B
+ 
+     move-result-object v1
+ 
+@@ -853,7 +853,7 @@
+     invoke-virtual {v1}, Ljava/lang/InterruptedException;->printStackTrace()V
+ 
+     :goto_0
+-    invoke-static {p0}, Lb/b/a/a/a/c/e;->e(Landroid/nfc/NfcAdapter;)[B
++    invoke-static {p0}, Lb/b/a/a/a/c/e;->e(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)[B
+ 
+     move-result-object p0
+ 
+diff --git a/smali/com/samsung/android/app/ledbackcover/app/MainSettingActivity.smali b/smali/com/samsung/android/app/ledbackcover/app/MainSettingActivity.smali
+index 4739f03..165024b 100644
+--- a/smali/com/samsung/android/app/ledbackcover/app/MainSettingActivity.smali
++++ b/smali/com/samsung/android/app/ledbackcover/app/MainSettingActivity.smali
+@@ -53,7 +53,7 @@
+ 
+ .field private W:I
+ 
+-.field private X:Landroid/nfc/NfcAdapter;
++.field private X:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+ .field private Y:Lcom/samsung/android/sdk/cover/ScoverManager;
+ 
+@@ -670,7 +670,7 @@
+     return-object p0
+ .end method
+ 
+-.method private a(Landroid/nfc/NfcAdapter;I)V
++.method private a(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;I)V
+     .locals 1
+ 
+     invoke-static {}, Lb/b/a/a/a/a/f;->c()Z
+@@ -690,9 +690,9 @@
+ 
+     if-ne p2, v0, :cond_1
+ 
+-    invoke-virtual {p1}, Landroid/nfc/NfcAdapter;->semDisableNdefPush()Z
++    const/4 v0, 0x0
+ 
+-    invoke-virtual {p1}, Landroid/nfc/NfcAdapter;->semDisableReaderMode()Z
++    invoke-virtual {p1, v0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->enableReaderOption(Z)Z
+ 
+     :cond_1
+     return-void
+@@ -1770,15 +1770,15 @@
+ 
+     iget-object v0, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->w:Landroid/content/Context;
+ 
+-    invoke-static {v0}, Landroid/nfc/NfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Landroid/nfc/NfcAdapter;
++    invoke-static {v0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object v0
+ 
+-    iput-object v0, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Landroid/nfc/NfcAdapter;
++    iput-object v0, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+-    iget-object v0, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Landroid/nfc/NfcAdapter;
++    iget-object v0, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+-    invoke-virtual {v0}, Landroid/nfc/NfcAdapter;->semGetAdapterState()I
++    invoke-virtual {v0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getAdapterState()I
+ 
+     move-result v0
+ 
+@@ -1846,11 +1846,11 @@
+ 
+     invoke-static {p0, v0}, Lb/b/a/a/a/a/d;->c(Landroid/content/Context;I)V
+ 
+-    iget-object v0, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Landroid/nfc/NfcAdapter;
++    iget-object v0, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     iget v4, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->y:I
+ 
+-    invoke-direct {p0, v0, v4}, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->a(Landroid/nfc/NfcAdapter;I)V
++    invoke-direct {p0, v0, v4}, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->a(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;I)V
+ 
+     :cond_0
+     iget-boolean v0, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->Z:Z
+@@ -2014,15 +2014,15 @@
+ 
+     iget-object v1, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->w:Landroid/content/Context;
+ 
+-    invoke-static {v1}, Landroid/nfc/NfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Landroid/nfc/NfcAdapter;
++    invoke-static {v1}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object v1
+ 
+-    iput-object v1, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Landroid/nfc/NfcAdapter;
++    iput-object v1, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+-    iget-object v1, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Landroid/nfc/NfcAdapter;
++    iget-object v1, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+-    invoke-virtual {v1}, Landroid/nfc/NfcAdapter;->semGetAdapterState()I
++    invoke-virtual {v1}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getAdapterState()I
+ 
+     move-result v1
+ 
+@@ -2090,11 +2090,11 @@
+ 
+     invoke-static {p0, v1}, Lb/b/a/a/a/a/d;->c(Landroid/content/Context;I)V
+ 
+-    iget-object v1, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Landroid/nfc/NfcAdapter;
++    iget-object v1, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     iget v4, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->y:I
+ 
+-    invoke-direct {p0, v1, v4}, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->a(Landroid/nfc/NfcAdapter;I)V
++    invoke-direct {p0, v1, v4}, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->a(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;I)V
+ 
+     :cond_0
+     iget-object v1, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->w:Landroid/content/Context;
+@@ -4489,7 +4489,7 @@
+     goto/16 :goto_1
+ 
+     :cond_0
+-    iget-object p1, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Landroid/nfc/NfcAdapter;
++    iget-object p1, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     if-nez p1, :cond_1
+ 
+@@ -4501,11 +4501,11 @@
+ 
+     move-result-object p1
+ 
+-    invoke-static {p1}, Landroid/nfc/NfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Landroid/nfc/NfcAdapter;
++    invoke-static {p1}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object p1
+ 
+-    iput-object p1, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Landroid/nfc/NfcAdapter;
++    iput-object p1, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->X:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     :cond_1
+     iget-object p1, p0, Lcom/samsung/android/app/ledbackcover/app/MainSettingActivity;->Y:Lcom/samsung/android/sdk/cover/ScoverManager;
+diff --git a/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$b.smali b/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$b.smali
+index ccab16b..0bf1eb0 100644
+--- a/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$b.smali
++++ b/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$b.smali
+@@ -114,7 +114,7 @@
+ 
+     iget-object p1, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$b;->a:Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;
+ 
+-    invoke-static {p1}, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->d(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;)Landroid/nfc/NfcAdapter;
++    invoke-static {p1}, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->d(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object p1
+ 
+@@ -126,11 +126,11 @@
+ 
+     move-result-object v0
+ 
+-    invoke-static {v0}, Landroid/nfc/NfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Landroid/nfc/NfcAdapter;
++    invoke-static {v0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object v0
+ 
+-    invoke-static {p1, v0}, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->a(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;Landroid/nfc/NfcAdapter;)Landroid/nfc/NfcAdapter;
++    invoke-static {p1, v0}, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->a(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     :cond_0
+     invoke-static {}, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->b()Ljava/lang/String;
+diff --git a/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$e.smali b/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$e.smali
+index 073f541..39f65e3 100644
+--- a/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$e.smali
++++ b/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$e.smali
+@@ -284,11 +284,11 @@
+ 
+     iget-object v7, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$e;->b:Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;
+ 
+-    invoke-static {v7}, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->d(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;)Landroid/nfc/NfcAdapter;
++    invoke-static {v7}, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->d(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object v8
+ 
+-    invoke-virtual {v8, v6}, Landroid/nfc/NfcAdapter;->semTransceiveDataWithLedCover([B)[B
++    invoke-virtual {v8, v6}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->transceiveDataWithLedCover([B)[B
+ 
+     move-result-object v8
+ 
+@@ -488,11 +488,11 @@
+ 
+     iget-object p1, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$e;->b:Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;
+ 
+-    invoke-static {p1}, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->d(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;)Landroid/nfc/NfcAdapter;
++    invoke-static {p1}, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->d(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object p1
+ 
+-    invoke-static {p1}, Lb/b/a/a/a/c/e;->d(Landroid/nfc/NfcAdapter;)Z
++    invoke-static {p1}, Lb/b/a/a/a/c/e;->d(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)Z
+ 
+     move-result p1
+ 
+@@ -611,7 +611,7 @@
+ 
+     iget-object p1, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$e;->b:Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;
+ 
+-    invoke-static {p1}, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->d(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;)Landroid/nfc/NfcAdapter;
++    invoke-static {p1}, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->d(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object p1
+ 
+@@ -621,7 +621,7 @@
+ 
+     move-result-object v2
+ 
+-    invoke-static {p1, v2}, Lb/b/a/a/a/c/e;->a(Landroid/nfc/NfcAdapter;Ljava/lang/String;)Z
++    invoke-static {p1, v2}, Lb/b/a/a/a/c/e;->a(Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;Ljava/lang/String;)Z
+ 
+     :cond_0
+     iget-object p1, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$e;->b:Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;
+diff --git a/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$f.smali b/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$f.smali
+index ceef579..9f4b943 100644
+--- a/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$f.smali
++++ b/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate$f.smali
+@@ -141,11 +141,11 @@
+ 
+     move-result-object p1
+ 
+-    invoke-static {p1}, Landroid/nfc/NfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Landroid/nfc/NfcAdapter;
++    invoke-static {p1}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object p1
+ 
+-    invoke-virtual {p1}, Landroid/nfc/NfcAdapter;->semGetAdapterState()I
++    invoke-virtual {p1}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getAdapterState()I
+ 
+     move-result p1
+ 
+diff --git a/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate.smali b/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate.smali
+index 3fbca89..c6ee0e5 100644
+--- a/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate.smali
++++ b/smali/com/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate.smali
+@@ -55,7 +55,7 @@
+ 
+ .field private o:[B
+ 
+-.field private p:Landroid/nfc/NfcAdapter;
++.field private p:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+ .field private q:Z
+ 
+@@ -153,10 +153,10 @@
+     return p1
+ .end method
+ 
+-.method static synthetic a(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;Landroid/nfc/NfcAdapter;)Landroid/nfc/NfcAdapter;
++.method static synthetic a(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+     .locals 0
+ 
+-    iput-object p1, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->p:Landroid/nfc/NfcAdapter;
++    iput-object p1, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->p:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     return-object p1
+ .end method
+@@ -555,10 +555,10 @@
+     return p1
+ .end method
+ 
+-.method static synthetic d(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;)Landroid/nfc/NfcAdapter;
++.method static synthetic d(Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+     .locals 0
+ 
+-    iget-object p0, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->p:Landroid/nfc/NfcAdapter;
++    iget-object p0, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->p:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     return-object p0
+ .end method
+@@ -612,68 +612,17 @@
+ 
+     move-result-object v2
+ 
+-    invoke-static {v2}, Landroid/nfc/NfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Landroid/nfc/NfcAdapter;
++    invoke-static {v2}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object v2
+ 
+-    const-string v3, "android.nfc.NfcAdapter"
++    if-eqz v2, :cond_0
+ 
+-    :try_start_0
+-    invoke-static {v3}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+-
+-    move-result-object v3
+-
+-    const-string v4, "semDisableReader"
+-
+-    const/4 v5, 0x0
+-
+-    new-array v6, v5, [Ljava/lang/Class;
+-
+-    invoke-virtual {v3, v4, v6}, Ljava/lang/Class;->getDeclaredMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+-
+-    move-result-object v3
+-
+-    invoke-virtual {v3, v0}, Ljava/lang/reflect/Method;->setAccessible(Z)V
+-
+-    new-array v0, v5, [Ljava/lang/Object;
+-
+-    invoke-virtual {v3, v2, v0}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+-    :try_end_0
+-    .catch Ljava/lang/ClassNotFoundException; {:try_start_0 .. :try_end_0} :catch_3
+-    .catch Ljava/lang/NoSuchMethodException; {:try_start_0 .. :try_end_0} :catch_2
+-    .catch Ljava/lang/IllegalAccessException; {:try_start_0 .. :try_end_0} :catch_1
+-    .catch Ljava/lang/reflect/InvocationTargetException; {:try_start_0 .. :try_end_0} :catch_0
+-
+-    goto :goto_0
+-
+-    :catch_0
+-    move-exception v0
+-
+-    invoke-virtual {v0}, Ljava/lang/reflect/InvocationTargetException;->printStackTrace()V
+-
+-    goto :goto_0
+-
+-    :catch_1
+-    move-exception v0
+-
+-    invoke-virtual {v0}, Ljava/lang/IllegalAccessException;->printStackTrace()V
+-
+-    goto :goto_0
+-
+-    :catch_2
+-    move-exception v0
+-
+-    invoke-virtual {v0}, Ljava/lang/NoSuchMethodException;->printStackTrace()V
+-
+-    goto :goto_0
+-
+-    :catch_3
+-    move-exception v0
++    const/4 v0, 0x0
+ 
+-    invoke-virtual {v0}, Ljava/lang/ClassNotFoundException;->printStackTrace()V
++    invoke-virtual {v2, v0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->enableReaderOption(Z)Z
+ 
+     :cond_0
+-    :goto_0
+     iput v1, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->b:I
+ 
+     :cond_1
+@@ -848,11 +797,11 @@
+ 
+     if-ne v0, v3, :cond_2
+ 
+-    iget-object v0, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->p:Landroid/nfc/NfcAdapter;
++    iget-object v0, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->p:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     if-eqz v0, :cond_1
+ 
+-    invoke-virtual {v0}, Landroid/nfc/NfcAdapter;->semStopLedCoverMode()Z
++    invoke-virtual {v0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->stopLedCover()Z
+ 
+     move-result v0
+ 
+@@ -1295,7 +1244,7 @@
+ .method public a(Landroid/content/Context;Z)V
+     .locals 2
+ 
+-    invoke-static {p1}, Landroid/nfc/NfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Landroid/nfc/NfcAdapter;
++    invoke-static {p1}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object p1
+ 
+@@ -1319,12 +1268,12 @@
+ 
+     if-eqz p2, :cond_0
+ 
+-    invoke-virtual {p1}, Landroid/nfc/NfcAdapter;->semEnable()Z
++    invoke-virtual {p1}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->enable()Z
+ 
+     goto :goto_0
+ 
+     :cond_0
+-    invoke-virtual {p1}, Landroid/nfc/NfcAdapter;->semDisable()Z
++    invoke-virtual {p1}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->disable()Z
+ 
+     :goto_0
+     return-void
+@@ -1341,11 +1290,11 @@
+         }
+     .end annotation
+ 
+-    invoke-static {p0}, Landroid/nfc/NfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Landroid/nfc/NfcAdapter;
++    invoke-static {p0}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object v0
+ 
+-    iput-object v0, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->p:Landroid/nfc/NfcAdapter;
++    iput-object v0, p0, Lcom/samsung/android/app/ledbackcover/service/LCoverFOTAUpdate;->p:Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     invoke-virtual {p1}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
+ 
+diff --git a/smali/com/samsung/android/app/ledbackcover/service/LightControlReceiver.smali b/smali/com/samsung/android/app/ledbackcover/service/LightControlReceiver.smali
+index 7f9f12e..8cc199f 100644
+--- a/smali/com/samsung/android/app/ledbackcover/service/LightControlReceiver.smali
++++ b/smali/com/samsung/android/app/ledbackcover/service/LightControlReceiver.smali
+@@ -1285,11 +1285,11 @@
+ 
+     iget-object v1, v0, Lcom/samsung/android/app/ledbackcover/service/LightControlReceiver;->a:Landroid/content/Context;
+ 
+-    invoke-static {v1}, Landroid/nfc/NfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Landroid/nfc/NfcAdapter;
++    invoke-static {v1}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getDefaultAdapter(Landroid/content/Context;)Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;
+ 
+     move-result-object v1
+ 
+-    invoke-virtual {v1}, Landroid/nfc/NfcAdapter;->semGetAdapterState()I
++    invoke-virtual {v1}, Lcom/samsung/android/nfc/adapter/SamsungNfcAdapter;->getAdapterState()I
+ 
+     move-result v1
+ 

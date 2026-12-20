@@ -1,0 +1,181 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: chomik4305 <chomikchomik000@gmail.com>
+Date: Sun, 20 Dec 2026 21:43:51 +0100
+Subject: [PATCH] Keep lock screen QS arrow clear of cutout
+
+---
+ .../shade/SecQuickSettingsAffordance.smali    | 118 ++++++++++++++++++
+ .../phone/KeyguardStatusBarView.smali         |  17 +++
+ 2 files changed, 135 insertions(+)
+
+diff --git a/smali_classes3/com/android/systemui/shade/SecQuickSettingsAffordance.smali b/smali_classes3/com/android/systemui/shade/SecQuickSettingsAffordance.smali
+index 33b726f..4dafe21 100644
+--- a/smali_classes3/com/android/systemui/shade/SecQuickSettingsAffordance.smali
++++ b/smali_classes3/com/android/systemui/shade/SecQuickSettingsAffordance.smali
+@@ -1708,6 +1708,8 @@
+     invoke-virtual {p0}, Landroid/animation/AnimatorSet;->cancel()V
+ 
+     :cond_f
++    invoke-direct {v7}, Lcom/android/systemui/shade/SecQuickSettingsAffordance;->alignWithTopCutout()V
++
+     invoke-virtual {v7, v2}, Lcom/android/systemui/shade/SecQuickSettingsAffordance;->initAnimProperties(Z)V
+ 
+     iput-boolean v1, v7, Lcom/android/systemui/shade/SecQuickSettingsAffordance;->isAnimating:Z
+@@ -1944,6 +1946,122 @@
+     return-void
+ .end method
+ 
++.method private final alignWithTopCutout()V
++    .locals 10
++
++    iget-object v9, p0, Lcom/android/systemui/shade/SecQuickSettingsAffordance;->arrowView:Landroid/widget/ImageView;
++    if-eqz v9, :done
++    invoke-virtual {v9}, Landroid/view/View;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
++    move-result-object v9
++    check-cast v9, Landroid/widget/FrameLayout$LayoutParams;
++    invoke-virtual {v9}, Landroid/widget/FrameLayout$LayoutParams;->getMarginEnd()I
++    move-result v8
++    invoke-virtual {v9}, Landroid/widget/FrameLayout$LayoutParams;->getMarginStart()I
++    move-result v0
++    add-int/2addr v8, v0
++
++    # Start with the stock position, including when a previous offset is stale.
++    const/4 v0, 0x0
++    iget-object v1, p0, Lcom/android/systemui/shade/SecQuickSettingsAffordance;->context:Landroid/content/Context;
++    invoke-virtual {v1}, Landroid/content/Context;->getDisplay()Landroid/view/Display;
++    move-result-object v2
++    if-eqz v2, :apply
++
++    invoke-virtual {v2}, Landroid/view/Display;->getCutout()Landroid/view/DisplayCutout;
++    move-result-object v2
++    if-eqz v2, :apply
++
++    invoke-virtual {v2}, Landroid/view/DisplayCutout;->getBoundingRectTop()Landroid/graphics/Rect;
++    move-result-object v2
++    invoke-virtual {v2}, Landroid/graphics/Rect;->isEmpty()Z
++    move-result v3
++    if-nez v3, :apply
++
++    # The arrow uses START when reversed and END otherwise.
++    invoke-virtual {v1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
++    move-result-object v1
++    invoke-virtual {v1}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
++    move-result-object v3
++    invoke-virtual {v3}, Landroid/content/res/Configuration;->getLayoutDirection()I
++    move-result v3
++    iget-boolean v4, p0, Lcom/android/systemui/shade/SecQuickSettingsAffordance;->isReversed:Z
++    xor-int/2addr v3, v4
++
++    invoke-virtual {v1}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
++    move-result-object v1
++    iget v4, v1, Landroid/util/DisplayMetrics;->widthPixels:I
++    div-int/lit8 v5, v4, 0x2
++
++    # Measure from the physical edge. Ignore centered and opposite cutouts.
++    if-nez v3, :left
++    iget v2, v2, Landroid/graphics/Rect;->left:I
++    if-le v2, v5, :apply
++    sub-int v2, v4, v2
++    goto :clearance
++
++    :left
++    iget v2, v2, Landroid/graphics/Rect;->right:I
++    if-ge v2, v5, :apply
++
++    :clearance
++    # Keep 12dp clear, subtracting the margin already supplied by SystemUI.
++    iget v1, v1, Landroid/util/DisplayMetrics;->density:F
++    # Lower the arrow by 4dp without changing the glow or bounce amplitude.
++    const/high16 v6, 0x40800000    # 4.0f
++    mul-float/2addr v6, v1
++    float-to-int v6, v6
++    invoke-virtual {p0}, Lcom/android/systemui/shade/SecQuickSettingsAffordance;->getGlowHeight()I
++    move-result v7
++    add-int/2addr v7, v6
++    iput v7, v9, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
++
++    # Optical correction for the leading whitespace of the signal icons.
++    const/high16 v7, 0x40200000    # 2.5f
++    mul-float/2addr v7, v1
++    const/high16 v6, 0x41400000    # 12.0f
++    mul-float/2addr v1, v6
++    int-to-float v2, v2
++    add-float/2addr v1, v2
++
++    # Center under the measured icon group when it shares the arrow's side.
++    sget v2, Lcom/android/systemui/statusbar/phone/KeyguardStatusBarView;->lockIconCenterX:I
++    if-lez v2, :offset
++    if-nez v3, :iconDistance
++    sub-int v2, v4, v2
++
++    :iconDistance
++    if-ge v2, v5, :offset
++    iget v6, v9, Landroid/view/ViewGroup$LayoutParams;->width:I
++    div-int/lit8 v6, v6, 0x2
++    sub-int/2addr v2, v6
++    int-to-float v2, v2
++    sub-float/2addr v2, v7
++    invoke-static {v1, v2}, Ljava/lang/Math;->max(FF)F
++    move-result v1
++
++    :offset
++    int-to-float v2, v8
++    sub-float/2addr v1, v2
++    cmpg-float v2, v1, v0
++    if-lez v2, :apply
++    move v0, v1
++    if-nez v3, :apply
++    neg-float v0, v0
++
++    :apply
++    iget-object v1, p0, Lcom/android/systemui/shade/SecQuickSettingsAffordance;->arrowView:Landroid/widget/ImageView;
++    if-eqz v1, :glow
++    invoke-virtual {v1, v0}, Landroid/widget/ImageView;->setTranslationX(F)V
++
++    :glow
++    iget-object v1, p0, Lcom/android/systemui/shade/SecQuickSettingsAffordance;->glowView:Landroid/widget/ImageView;
++    if-eqz v1, :done
++    invoke-virtual {v1, v0}, Landroid/widget/ImageView;->setTranslationX(F)V
++
++    :done
++    return-void
++.end method
++
+ .method public final updateLayoutVisibility()V
+     .locals 1
+ 
+diff --git a/smali_classes3/com/android/systemui/statusbar/phone/KeyguardStatusBarView.smali b/smali_classes3/com/android/systemui/statusbar/phone/KeyguardStatusBarView.smali
+index 3679ded..15244eb 100644
+--- a/smali_classes3/com/android/systemui/statusbar/phone/KeyguardStatusBarView.smali
++++ b/smali_classes3/com/android/systemui/statusbar/phone/KeyguardStatusBarView.smali
+@@ -6,6 +6,8 @@
+ .implements Lcom/android/systemui/statusbar/phone/knox/ui/viewmodel/KnoxStatusBarViewControl;
+ 
+ 
++.field public static lockIconCenterX:I
++
+ # instance fields
+ .field public isMultiUserAvatarHidden:Z
+ 
+@@ -349,6 +351,21 @@
+ 
+     invoke-super/range {p0 .. p5}, Landroid/widget/RelativeLayout;->onLayout(ZIIII)V
+ 
++    # Cache the physical center only after the lock screen has laid out its icons.
++    iget-object p1, p0, Lcom/android/systemui/statusbar/phone/KeyguardStatusBarView;->mSystemIconsContainer:Landroid/view/View;
++    invoke-virtual {p1}, Landroid/view/View;->getWidth()I
++    move-result p2
++    if-lez p2, :skipCenter
++    const/4 p3, 0x2
++    new-array p3, p3, [I
++    invoke-virtual {p1, p3}, Landroid/view/View;->getLocationOnScreen([I)V
++    const/4 p4, 0x0
++    aget p3, p3, p4
++    div-int/lit8 p2, p2, 0x2
++    add-int/2addr p2, p3
++    sput p2, Lcom/android/systemui/statusbar/phone/KeyguardStatusBarView;->lockIconCenterX:I
++    :skipCenter
++
+     iget-object p1, p0, Lcom/android/systemui/statusbar/phone/KeyguardStatusBarView;->mClipRect:Landroid/graphics/Rect;
+ 
+     iget p2, p0, Lcom/android/systemui/statusbar/phone/KeyguardStatusBarView;->mTopClipping:I

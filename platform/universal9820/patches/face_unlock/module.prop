@@ -1,0 +1,4 @@
+id=face_unlock
+name=Updated face unlock stack
+author=chomik4305
+description=Adapts the Galaxy M62 Face AIDL v2 service to the Exynos 982x trusted app and protected front camera.

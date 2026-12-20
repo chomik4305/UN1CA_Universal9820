@@ -1,0 +1,4 @@
+id=fstab
+name=Exynos 982x fstab patches
+author=chomik4305
+description=Configures F2FS and FBE v2 in the stock vendor fstab.

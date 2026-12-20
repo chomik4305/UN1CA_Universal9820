@@ -1,0 +1,310 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: chomik4305 <chomikchomik000@gmail.com>
+Date: Sun, 20 Dec 2026 17:11:00 +0100
+Subject: [PATCH] AirCommand: support legacy Davinci BLE S Pen pairing and charging
+
+Enable Wacom BLE charging prior to first-pair discovery, start scanning
+before reset, register the Davinci service UUID filter with passive scan
+fallback, accept Note10 SPEN 01 firmware (v12), and align keep-on command
+("4") and timing intervals with One UI 4.1 Davinci behavior.
+
+---
+ smali/A/j.smali                  | 46 +++++++++++++++++++++++-----------------
+ smali/E2/i.smali                 | 26 ++++++++++++++++++++++
+ smali/G2/e.smali                 |  6 ++++-
+ smali/P2/c.smali                 |  2 +-
+ smali/R2/b.smali                 | 60 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ smali/androidx/activity/d.smali  | 14 ++++++++++++-
+ smali/j3/a.smali                 |  6 ++---
+ smali/j3/b.smali                 | 10 ++++++++-
+ 8 files changed, 143 insertions(+), 27 deletions(-)
+
+diff --git a/smali/A/j.smali b/smali/A/j.smali
+--- a/smali/A/j.smali
++++ b/smali/A/j.smali
+@@ -78,6 +78,24 @@
+ 
+     invoke-direct {v8, v1, v0}, LB/f;-><init>(Ljava/lang/Object;I)V
+ 
++    iget-object v2, v1, LP2/g;->g:LR2/b;
++
++    iget-object v3, v1, LP2/g;->c:Landroid/content/Context;
++
++    iget v4, v1, LP2/g;->m:I
++
++    add-int/lit16 v4, v4, 0x1388
++
++    const/4 v10, 0x1
++
++    invoke-static {v10}, Landroidx/emoji2/text/l;->q(Z)Landroid/os/ParcelUuid;
++
++    move-result-object v5
++
++    const/4 v7, 0x0
++
++    invoke-virtual/range {v2 .. v8}, LR2/b;->a(Landroid/content/Context;ILandroid/os/ParcelUuid;LD0/c;Ljava/lang/String;LR2/a;)V
++
+     iget-object v2, v1, LP2/g;->o:Ljava/util/ArrayList;
+ 
+     monitor-enter v2
+@@ -105,6 +123,10 @@
+ 
+     invoke-static {v3, v4, v9}, Lk5/a;->w(Ljava/lang/String;Ljava/lang/String;Lorg/json/JSONException;)I
+ 
++    const-string v3, "1"
++
++    invoke-virtual {v2, v3}, Lj3/a;->h(Ljava/lang/String;)V
++
+     invoke-virtual {v2}, Lj3/a;->f()V
+ 
+     invoke-virtual {v2}, Lj3/a;->c()V
+@@ -125,28 +147,6 @@
+     invoke-virtual {v2}, Lj3/a;->f()V
+ 
+     :cond_0
+-    const-wide/16 v2, 0x258
+-
+-    invoke-static {v2, v3}, Lm5/b;->s0(J)V
+-
+-    iget-object v2, v1, LP2/g;->g:LR2/b;
+-
+-    iget-object v3, v1, LP2/g;->c:Landroid/content/Context;
+-
+-    iget v4, v1, LP2/g;->m:I
+-
+-    add-int/lit16 v4, v4, 0x1388
+-
+-    const/4 v10, 0x1
+-
+-    invoke-static {v10}, Landroidx/emoji2/text/l;->q(Z)Landroid/os/ParcelUuid;
+-
+-    move-result-object v5
+-
+-    const/4 v7, 0x0
+-
+-    invoke-virtual/range {v2 .. v8}, LR2/b;->a(Landroid/content/Context;ILandroid/os/ParcelUuid;LD0/c;Ljava/lang/String;LR2/a;)V
+-
+     const/4 v2, 0x0
+ 
+     move v3, v2
+diff --git a/smali/E2/i.smali b/smali/E2/i.smali
+--- a/smali/E2/i.smali
++++ b/smali/E2/i.smali
+@@ -328,6 +328,32 @@
+     move-result v2
+ 
+     if-eqz v2, :cond_b
++
++    iget-object v2, p0, LE2/m;->l:Lj3/a;
++
++    iget-object v2, v2, Lj3/a;->e:Ljava/lang/String;
++
++    const-string v3, "4"
++
++    invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-eqz v2, :start_external_charge
++
++    iget-object v2, p0, LE2/m;->m:LG2/j;
++
++    invoke-virtual {v2}, LG2/j;->g()LS2/f;
++
++    move-result-object v2
++
++    sget-object v3, LS2/f;->i:LS2/f;
++
++    if-ne v2, v3, :start_external_charge
++
++    goto/16 :goto_4
++
++    :start_external_charge
+ 
+     const-string v0, "BleSpenGenericChargeController"
+ 
+diff --git a/smali/G2/e.smali b/smali/G2/e.smali
+--- a/smali/G2/e.smali
++++ b/smali/G2/e.smali
+@@ -906,9 +906,13 @@
+     move-result-object v3
+ 
+     invoke-static {v1, v3}, Lk5/a;->g(Ljava/lang/String;Ljava/lang/String;)V
++
++    const/16 v3, 0xc
++
++    if-eq v0, v3, :cond_10
+ 
+     const/16 v3, 0x30
+ 
+-    if-gt v0, v3, :cond_10
++    if-ge v0, v3, :cond_10
+ 
+     new-instance v3, Ljava/lang/StringBuilder;
+ 
+diff --git a/smali/P2/c.smali b/smali/P2/c.smali
+--- a/smali/P2/c.smali
++++ b/smali/P2/c.smali
+@@ -23,7 +23,7 @@
+ 
+     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+ 
+-    const/16 v0, 0x2bc
++    const/16 v0, 0x1e0
+ 
+     iput v0, p0, LP2/c;->a:I
+ 
+diff --git a/smali/R2/b.smali b/smali/R2/b.smali
+--- a/smali/R2/b.smali
++++ b/smali/R2/b.smali
+@@ -233,6 +233,66 @@
+     move-result-object p1
+ 
+     invoke-virtual {v1, p1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++
++    invoke-virtual {p1}, Landroid/bluetooth/le/ScanFilter;->getManufacturerData()[B
++
++    move-result-object p1
++
++    if-eqz p1, :davinci_filter_done
++
++    array-length p1, p1
++
++    const/4 p4, 0x7
++
++    if-ne p1, p4, :davinci_filter_done
++
++    new-instance p6, Landroid/bluetooth/le/ScanFilter$Builder;
++
++    invoke-direct {p6}, Landroid/bluetooth/le/ScanFilter$Builder;-><init>()V
++
++    const-string p1, "DC6BB0A8-202E-487C-8F1B-53B37CC837C6"
++
++    invoke-static {p1}, Landroid/os/ParcelUuid;->fromString(Ljava/lang/String;)Landroid/os/ParcelUuid;
++
++    move-result-object p1
++
++    invoke-virtual {p6, p1}, Landroid/bluetooth/le/ScanFilter$Builder;->setServiceUuid(Landroid/os/ParcelUuid;)Landroid/bluetooth/le/ScanFilter$Builder;
++
++    if-eqz p5, :davinci_build_filter
++
++    invoke-virtual {p5}, Ljava/lang/String;->isEmpty()Z
++
++    move-result p1
++
++    if-nez p1, :davinci_build_filter
++
++    invoke-virtual {p6, p5}, Landroid/bluetooth/le/ScanFilter$Builder;->setDeviceAddress(Ljava/lang/String;)Landroid/bluetooth/le/ScanFilter$Builder;
++
++    :davinci_build_filter
++    :passive_start
++    const-string p1, "semEnablePassiveScan"
++
++    const/4 p4, 0x0
++
++    new-array p4, p4, [Ljava/lang/Object;
++
++    invoke-static {p6, p1, p4}, LI0/a;->K(Ljava/lang/Object;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/Object;
++    :passive_end
++    .catch Ljava/lang/Exception; {:passive_start .. :passive_end} :passive_unavailable
++
++    goto :build_service_filter
++
++    :passive_unavailable
++    move-exception p1
++
++    :build_service_filter
++    invoke-virtual {p6}, Landroid/bluetooth/le/ScanFilter$Builder;->build()Landroid/bluetooth/le/ScanFilter;
++
++    move-result-object p1
++
++    invoke-virtual {v1, p1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++
++    :davinci_filter_done
+ 
+     :cond_a
+     new-instance p1, Landroid/bluetooth/le/ScanSettings$Builder;
+diff --git a/smali/androidx/activity/d.smali b/smali/androidx/activity/d.smali
+--- a/smali/androidx/activity/d.smali
++++ b/smali/androidx/activity/d.smali
+@@ -578,11 +578,23 @@
+ 
+     invoke-virtual {p0}, Lj3/a;->a()V
+ 
++    const-string v0, "1"
++
++    invoke-virtual {p0, v0}, Lj3/a;->h(Ljava/lang/String;)V
++
++    const-wide/16 v0, 0xc8
++
++    invoke-static {v0, v1}, Lm5/b;->s0(J)V
++
+     const-string v0, "3"
+ 
+     invoke-virtual {p0, v0}, Lj3/a;->h(Ljava/lang/String;)V
+ 
+-    const-string v0, "8"
++    const-wide/16 v0, 0x1c2
++
++    invoke-static {v0, v1}, Lm5/b;->s0(J)V
++
++    const-string v0, "4"
+ 
+     invoke-virtual {p0, v0}, Lj3/a;->h(Ljava/lang/String;)V
+ 
+diff --git a/smali/j3/a.smali b/smali/j3/a.smali
+--- a/smali/j3/a.smali
++++ b/smali/j3/a.smali
+@@ -101,7 +101,7 @@
+ 
+     sub-long/2addr v0, v2
+ 
+-    const-wide/16 v2, 0x258
++    const-wide/16 v2, 0xc8
+ 
+     sub-long v0, v2, v0
+ 
+@@ -371,7 +371,7 @@
+     if-gtz v3, :cond_3
+ 
+     :cond_2
+-    const-string v1, "8"
++    const-string v1, "4"
+ 
+     iget-object v3, p0, Lj3/a;->e:Ljava/lang/String;
+ 
+@@ -420,7 +420,7 @@
+ 
+     sub-long/2addr v1, v3
+ 
+-    const-wide/16 v3, 0x258
++    const-wide/16 v3, 0x14
+ 
+     sub-long v1, v3, v1
+ 
+diff --git a/smali/j3/b.smali b/smali/j3/b.smali
+--- a/smali/j3/b.smali
++++ b/smali/j3/b.smali
+@@ -38,11 +38,19 @@
+ 
+     invoke-virtual {p0}, Lj3/a;->a()V
+ 
++    const-string v0, "1"
++
++    invoke-virtual {p0, v0}, Lj3/a;->h(Ljava/lang/String;)V
++
++    const-wide/16 v0, 0xc8
++
++    invoke-static {v0, v1}, Lm5/b;->s0(J)V
++
+     const-string v0, "3"
+ 
+     invoke-virtual {p0, v0}, Lj3/a;->h(Ljava/lang/String;)V
+ 
+-    const-wide/16 v0, 0x2bc
++    const-wide/16 v0, 0x1c2
+ 
+     invoke-static {v0, v1}, Lm5/b;->s0(J)V
+ 
+-- 
+2.47.1

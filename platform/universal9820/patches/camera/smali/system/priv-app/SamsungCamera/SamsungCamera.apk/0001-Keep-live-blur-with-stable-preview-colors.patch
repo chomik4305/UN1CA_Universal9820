@@ -1,0 +1,86 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: chomik4305 <chomikchomik000@gmail.com>
+Date: Sun, 20 Dec 2026 21:43:51 +0100
+Subject: [PATCH] Keep Camera live blur with stable preview colors
+
+Apply a preview-only saturation matrix when the primary SurfaceView is created.
+On the legacy Exynos composer this keeps the preview in client composition
+with or without the Camera controls' live blur.
+Move the callback to classes5.dex because classes3.dex has no room for
+the added SurfaceControl references. The S901B donor has four DEX files.
+
+diff --git a/smali_classes3/com/sec/android/app/camera/preview/PreviewSurfaceManager$2.smali b/smali_classes5/com/sec/android/app/camera/preview/PreviewSurfaceManager$2.smali
+rename from smali_classes3/com/sec/android/app/camera/preview/PreviewSurfaceManager$2.smali
+rename to smali_classes5/com/sec/android/app/camera/preview/PreviewSurfaceManager$2.smali
+--- a/smali_classes3/com/sec/android/app/camera/preview/PreviewSurfaceManager$2.smali
++++ b/smali_classes5/com/sec/android/app/camera/preview/PreviewSurfaceManager$2.smali
+@@ -103,6 +103,12 @@
+ 
+     invoke-static {p1, v0}, Lcom/sec/android/app/camera/preview/PreviewSurfaceManager;->j(Lcom/sec/android/app/camera/preview/PreviewSurfaceManager;Z)V
+ 
++    invoke-static {p1}, Lcom/sec/android/app/camera/preview/PreviewSurfaceManager;->g(Lcom/sec/android/app/camera/preview/PreviewSurfaceManager;)Landroid/view/SurfaceView;
++
++    move-result-object v0
++
++    invoke-static {v0}, Lcom/sec/android/app/camera/preview/PreviewSurfaceManager$2;->applyPreviewColorTransform(Landroid/view/SurfaceView;)V
++
+     iget-object p0, p0, Lcom/sec/android/app/camera/preview/PreviewSurfaceManager$2;->this$0:Lcom/sec/android/app/camera/preview/PreviewSurfaceManager;
+ 
+     invoke-static {p0}, Lcom/sec/android/app/camera/preview/PreviewSurfaceManager;->f(Lcom/sec/android/app/camera/preview/PreviewSurfaceManager;)Lcom/sec/android/app/camera/interfaces/PreviewManager$PreviewSurfaceStateChangedListener;
+@@ -139,3 +145,56 @@
+ 
+     return-void
+ .end method
++
++.method private static applyPreviewColorTransform(Landroid/view/SurfaceView;)V
++    .locals 4
++
++    invoke-virtual {p0}, Landroid/view/SurfaceView;->getSurfaceControl()Landroid/view/SurfaceControl;
++
++    move-result-object v0
++
++    if-eqz v0, :done
++
++    invoke-virtual {v0}, Landroid/view/SurfaceControl;->isValid()Z
++
++    move-result v1
++
++    if-eqz v1, :done
++
++    const/16 v1, 0x9
++
++    new-array v1, v1, [F
++
++    # Retain 88% of preview saturation using Rec.709 luminance weights.
++    fill-array-data v1, :color_matrix
++
++    const/4 v2, 0x3
++
++    new-array v2, v2, [F
++
++    new-instance v3, Landroid/view/SurfaceControl$Transaction;
++
++    invoke-direct {v3}, Landroid/view/SurfaceControl$Transaction;-><init>()V
++
++    invoke-virtual {v3, v0, v1, v2}, Landroid/view/SurfaceControl$Transaction;->setColorTransform(Landroid/view/SurfaceControl;[F[F)Landroid/view/SurfaceControl$Transaction;
++
++    invoke-virtual {v3}, Landroid/view/SurfaceControl$Transaction;->apply()V
++
++    invoke-virtual {v3}, Landroid/view/SurfaceControl$Transaction;->close()V
++
++    :done
++    return-void
++
++    :color_matrix
++    .array-data 4
++        0x3f67cfa2
++        0x3cd0fe8b
++        0x3cd0fe8b
++        0x3dafc47e
++        0x3f77403e
++        0x3dafc47e
++        0x3c0df373
++        0x3c0df373
++        0x3f637f7c
++    .end array-data
++.end method

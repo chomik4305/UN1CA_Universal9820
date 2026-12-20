@@ -1,0 +1,4 @@
+id=legacy_ble_spen
+name=Legacy BLE S Pen
+author=chomik4305
+description=Restores legacy BLE S Pen pairing with the new AirCommand.

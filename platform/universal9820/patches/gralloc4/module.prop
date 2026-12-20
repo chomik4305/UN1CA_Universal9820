@@ -1,0 +1,4 @@
+id=gralloc4
+name=Exynos 982x Gralloc 4
+author=ExtremeXT, Ocin4ever, chomik4305, milxnaq
+description=Installs the graphics allocator, mapper and compatibility wrappers for Exynos 9820 and 9825.

@@ -1,0 +1,107 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: chomik4305 <chomikchomik000@gmail.com>
+Date: Sun, 20 Dec 2026 17:03:00 +0100
+Subject: [PATCH] Extend QS panel pull area
+
+---
+ .../android/systemui/shade/SecPanelSplitHelper.smali  |  4 ++
+ .../android/systemui/statusbar/DragDownHelper.smali   | 67 +++++++++++++++++++++
+ 2 files changed, 71 insertions(+)
+
+diff --git a/smali_classes3/com/android/systemui/statusbar/DragDownHelper.smali b/smali_classes3/com/android/systemui/statusbar/DragDownHelper.smali
+--- a/smali_classes3/com/android/systemui/statusbar/DragDownHelper.smali
++++ b/smali_classes3/com/android/systemui/statusbar/DragDownHelper.smali
+@@ -1415,6 +1415,10 @@
+     move-result p1
+ 
+     iget v3, p0, Lcom/android/systemui/shade/PanelSlideEventHandler;->displayWidthOfDivider:I
++
++    invoke-static {p0, v3}, Lcom/android/systemui/statusbar/DragDownHelper;->extendRightCutoutQsArea(Lcom/android/systemui/shade/PanelSlideEventHandler;I)I
++
++    move-result v3
+ 
+     int-to-float v5, v3
+ 
+@@ -1773,3 +1777,66 @@
+ 
+     return-void
+ .end method
++.method public static extendRightCutoutQsArea(Lcom/android/systemui/shade/PanelSlideEventHandler;I)I
++    .locals 5
++
++    iget-object v0, p0, Lcom/android/systemui/shade/PanelSlideEventHandler;->secPanelSplitHelper:Lcom/android/systemui/shade/SecPanelSplitHelper;
++    # QuickStar can stay connected after it is turned off. Its ratio resets
++    # to -1 when it stops controlling the pull area.
++    invoke-virtual {v0}, Lcom/android/systemui/shade/SecPanelSplitHelper;->getSettingsHelper$2()Lcom/android/systemui/util/SettingsHelper;
++    move-result-object v1
++    invoke-virtual {v1}, Lcom/android/systemui/util/SettingsHelper;->getPanelSplitRatio()I
++    move-result v1
++    if-gez v1, :done
++
++    invoke-virtual {v0}, Lcom/android/systemui/shade/SecPanelSplitHelper;->isReversed()Z
++    move-result v0
++    if-nez v0, :done
++
++    iget-object v0, p0, Lcom/android/systemui/shade/PanelSlideEventHandler;->context:Landroid/content/Context;
++    invoke-virtual {v0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
++    move-result-object v1
++    invoke-virtual {v1}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
++    move-result-object v2
++    iget v3, v2, Landroid/content/res/Configuration;->orientation:I
++    const/4 v4, 0x1
++    if-ne v3, v4, :done
++    invoke-virtual {v2}, Landroid/content/res/Configuration;->getLayoutDirection()I
++    move-result v2
++    if-nez v2, :done
++
++    invoke-virtual {v0}, Landroid/content/Context;->getDisplay()Landroid/view/Display;
++    move-result-object v0
++    if-eqz v0, :done
++    invoke-virtual {v0}, Landroid/view/Display;->getCutout()Landroid/view/DisplayCutout;
++    move-result-object v0
++    if-eqz v0, :done
++    invoke-virtual {v0}, Landroid/view/DisplayCutout;->getBoundingRectTop()Landroid/graphics/Rect;
++    move-result-object v0
++    invoke-virtual {v0}, Landroid/graphics/Rect;->isEmpty()Z
++    move-result v2
++    if-nez v2, :done
++
++    invoke-virtual {v1}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
++    move-result-object v1
++    iget v2, v1, Landroid/util/DisplayMetrics;->widthPixels:I
++    iget v0, v0, Landroid/graphics/Rect;->left:I
++    div-int/lit8 v3, v2, 0x2
++    if-le v0, v3, :done
++    div-int/lit8 p1, v2, 0x2
++    sub-int/2addr v2, v0
++    iget v0, v1, Landroid/util/DisplayMetrics;->density:F
++    const/high16 v1, 0x42f40000    # S10 5G reference: 122dp
++    mul-float/2addr v0, v1
++    float-to-int v0, v0
++    sub-int/2addr v0, v2
++
++    # 50/50 on beyondx; narrower right cutouts reduce the QS pull area.
++    add-int/2addr p1, v0
++    const/4 v0, 0x0
++    invoke-static {p1, v0}, Ljava/lang/Math;->max(II)I
++    move-result p1
++
++    :done
++    return p1
++.end method
+diff --git a/smali_classes3/com/android/systemui/shade/SecPanelSplitHelper.smali b/smali_classes3/com/android/systemui/shade/SecPanelSplitHelper.smali
+--- a/smali_classes3/com/android/systemui/shade/SecPanelSplitHelper.smali
++++ b/smali_classes3/com/android/systemui/shade/SecPanelSplitHelper.smali
+@@ -2646,6 +2646,10 @@
+ 
+     iget v5, p0, Lcom/android/systemui/shade/PanelSlideEventHandler;->displayWidthOfDivider:I
+ 
++    invoke-static {p0, v5}, Lcom/android/systemui/statusbar/DragDownHelper;->extendRightCutoutQsArea(Lcom/android/systemui/shade/PanelSlideEventHandler;I)I
++
++    move-result v5
++
+     int-to-float v5, v5
+ 
+     cmpl-float p1, p1, v5
+-- 
+2.47.1

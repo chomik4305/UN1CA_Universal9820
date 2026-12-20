@@ -1,0 +1,4 @@
+id=universal9820_c2
+name=Exynos982x C2
+author=chomik4305
+description=Uses OSS Exynos Codec2 for hardware video.

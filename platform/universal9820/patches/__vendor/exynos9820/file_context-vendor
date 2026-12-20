@@ -1,0 +1,16 @@
+/vendor/etc u:object_r:vendor_configs_file:s0
+/vendor/etc/fstab\.exynos9820 u:object_r:vendor_configs_file:s0
+/vendor/etc/hyper u:object_r:vendor_file:s0
+/vendor/etc/init u:object_r:vendor_configs_file:s0
+/vendor/etc/init/init\.exynos9820\.rc u:object_r:vendor_configs_file:s0
+/vendor/etc/vintf u:object_r:vendor_configs_file:s0
+/vendor/etc/vintf/manifest\.xml u:object_r:vendor_configs_file:s0
+/vendor/lib u:object_r:vendor_file:s0
+/vendor/lib/egl u:object_r:same_process_hal_file:s0
+/vendor/lib/egl/libOpenCL_r32p\.so u:object_r:same_process_hal_file:s0
+/vendor/lib/libdualcam_optical_zoom\.so u:object_r:vendor_file:s0
+/vendor/lib64 u:object_r:vendor_file:s0
+/vendor/lib64/hw u:object_r:vendor_hal_file:s0
+/vendor/lib64/hw/hwcomposer\.exynos9820\.so u:object_r:vendor_file:s0
+/vendor/lib64/libOpenCL_r32p\.so u:object_r:same_process_hal_file:s0
+/vendor/lib64/sensors\.sensorhub\.so u:object_r:vendor_file:s0

@@ -1,0 +1,4 @@
+id=hrm
+name=Fix HRM
+author=chomik4305
+description=Adds support for the Heart Rate Monitor sensor.

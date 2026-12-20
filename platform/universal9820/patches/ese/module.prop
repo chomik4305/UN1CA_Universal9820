@@ -1,0 +1,4 @@
+id=ese_ut5
+name=Gemalto UT5.0 eSE support
+author=chomik4305
+description=Uses the legacy Samsung eSE terminal and secure SPI on Exynos 982x.
