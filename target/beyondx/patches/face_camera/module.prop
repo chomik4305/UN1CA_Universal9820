@@ -1,0 +1,4 @@
+id=face_camera
+name=Secure Face Camera
+author=chomik4305
+description=Pairs protected front RGB camera 91 with ToF camera 81 for the G977B AIDL face service.
