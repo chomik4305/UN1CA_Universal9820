@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: chomik4305 <chomikchomik000@gmail.com>
+Date: Sat, 26 Dec 2026 23:34:05 +0100
+Subject: [PATCH] Restore RGB depth sensor support for Portrait
+
+---
+ .../sec/android/app/camera/util/ShootingModeMap.smali  | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/smali_classes4/com/sec/android/app/camera/util/ShootingModeMap.smali b/smali_classes4/com/sec/android/app/camera/util/ShootingModeMap.smali
+index a5918df..ccbbffd 100644
+--- a/smali_classes4/com/sec/android/app/camera/util/ShootingModeMap.smali
++++ b/smali_classes4/com/sec/android/app/camera/util/ShootingModeMap.smali
+@@ -1510,6 +1510,16 @@
+ 
+     invoke-virtual {v0, v2, v3}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+ 
++    const/16 v2, 0x1c
++
++    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v2
++
++    sget-object v4, Lcom/sec/android/app/camera/interfaces/CameraId;->FRONT_DUAL_PORTRAIT:Lcom/sec/android/app/camera/interfaces/CameraId;
++
++    invoke-virtual {v0, v2, v4}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
+     const/16 v2, 0x1e
+ 
+     invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-- 
+2.43.0
+
