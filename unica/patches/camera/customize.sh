@@ -355,7 +355,9 @@ HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
     "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00"
 
 # Fix object capture
-if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "essi" ]]; then
+if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "essi" ]] &&
+        xxd -p -c 0 "$WORK_DIR/system/system/lib64/libobjectcapture_jni.arcsoft.so" 2> /dev/null |
+        grep -qF "e503162a47020094e022009121008052e203162a"; then
     if {
         [[ "$(GET_PROP "system" "ro.product.device")" =~ r0|g0|b0 ]] && \
             ! [[ "$(GET_PROP "vendor" "ro.product.vendor.device")" =~ r0|g0|b0 ]]
