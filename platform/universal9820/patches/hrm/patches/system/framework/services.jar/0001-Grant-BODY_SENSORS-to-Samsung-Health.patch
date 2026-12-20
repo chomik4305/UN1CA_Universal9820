@@ -1,0 +1,105 @@
+From 44648fa51730b44f50a0d88dfda20965567b5c84 Mon Sep 17 00:00:00 2001
+From: chomik4305 <chomikchomik000@gmail.com>
+Date: Thu, 24 Dec 2026 15:10:41 +0100
+Subject: [PATCH] Grant BODY_SENSORS to Samsung Health on first install
+
+---
+ .../SamsungHealthService$UpdateReceiver.smali | 68 +++++++++++++++++--
+ 1 file changed, 61 insertions(+), 7 deletions(-)
+
+diff --git a/smali_classes2/com/android/server/shealth/SamsungHealthService$UpdateReceiver.smali b/smali_classes2/com/android/server/shealth/SamsungHealthService$UpdateReceiver.smali
+index f256e97..66e835b 100644
+--- a/smali_classes2/com/android/server/shealth/SamsungHealthService$UpdateReceiver.smali
++++ b/smali_classes2/com/android/server/shealth/SamsungHealthService$UpdateReceiver.smali
+@@ -5,7 +5,7 @@
+ 
+ # virtual methods
+ .method public final onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+-    .locals 0
++    .locals 3
+ 
+     if-nez p2, :cond_0
+ 
+@@ -21,22 +21,76 @@
+     goto :goto_0
+ 
+     :cond_1
+-    const-string/jumbo p2, "android.intent.action.PACKAGE_REPLACED"
++    const-string/jumbo v0, "android.intent.action.PACKAGE_REPLACED"
+ 
+-    invoke-virtual {p0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ 
+-    move-result p2
++    move-result v0
+ 
+-    if-nez p2, :cond_2
++    if-nez v0, :cond_2
+ 
+-    const-string/jumbo p2, "android.intent.action.PACKAGE_ADDED"
++    const-string/jumbo v0, "android.intent.action.PACKAGE_ADDED"
+ 
+-    invoke-virtual {p0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result p0
++
++    if-eqz p0, :goto_0
++
++    const-string/jumbo p0, "android.intent.extra.REPLACING"
++
++    const/4 v0, 0x0
++
++    invoke-virtual {p2, p0, v0}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+ 
+     move-result p0
+ 
+     if-nez p0, :cond_2
+ 
++    :try_start_hrm
++    invoke-static {p1}, Lcom/android/server/shealth/SamsungHealthService;->hasValidSignature(Landroid/content/Context;)Z
++
++    move-result p0
++
++    if-eqz p0, :cond_2
++
++    invoke-virtual {p1}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object p0
++
++    invoke-virtual {p1}, Landroid/content/Context;->getUser()Landroid/os/UserHandle;
++
++    move-result-object p2
++
++    const-string/jumbo v0, "com.sec.android.app.shealth"
++
++    const-string/jumbo v1, "android.permission.BODY_SENSORS"
++
++    invoke-virtual {p0, v1, v0, p2}, Landroid/content/pm/PackageManager;->getPermissionFlags(Ljava/lang/String;Ljava/lang/String;Landroid/os/UserHandle;)I
++
++    move-result v2
++
++    and-int/lit8 v2, v2, 0x17
++
++    if-nez v2, :cond_2
++
++    invoke-virtual {p0, v0, v1, p2}, Landroid/content/pm/PackageManager;->grantRuntimePermission(Ljava/lang/String;Ljava/lang/String;Landroid/os/UserHandle;)V
++    :try_end_hrm
++    .catch Ljava/lang/RuntimeException; {:try_start_hrm .. :try_end_hrm} :catch_hrm
++
++    goto :cond_2
++
++    :catch_hrm
++    move-exception p0
++
++    const-string/jumbo v0, "SamsungHealthService"
++
++    const-string/jumbo v1, "Failed to grant BODY_SENSORS"
++
++    invoke-static {v0, v1, p0}, Landroid/util/Slog;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    goto :cond_2
++
+     :goto_0
+     return-void
+ 

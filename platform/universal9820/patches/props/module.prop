@@ -1,0 +1,4 @@
+id=props
+name=Platform props
+author=Salvo Giangreco
+description=Sets shared Bluetooth profile, filesystem, and SurfaceFlinger properties.

@@ -1,0 +1,4 @@
+id=bluetooth
+name=Bluetooth
+author=chomik4305
+description=Disables A2DP hardware offload and locks its Developer options switch.

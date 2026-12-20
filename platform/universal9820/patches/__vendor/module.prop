@@ -1,0 +1,4 @@
+id=universal9820vndk33
+name=Exynos 9820 and 9825 M62 vendor
+author=ExtremeXT, Ocin4ever, chomik4305, milxnaq
+description=Stages Android 13 vendor and restores target hardware before platform patches.

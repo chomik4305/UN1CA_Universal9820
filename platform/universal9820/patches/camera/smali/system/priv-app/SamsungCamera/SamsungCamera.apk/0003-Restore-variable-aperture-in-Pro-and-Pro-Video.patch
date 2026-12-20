@@ -1,0 +1,493 @@
+From be98e76bad4fd6e453fd58af02e862172a41b33f Mon Sep 17 00:00:00 2001
+From: chomik4305 <chomikchomik000@gmail.com>
+Date: Sun, 27 Dec 2026 14:09:57 +0100
+Subject: [PATCH] Restore variable aperture in Pro and Pro Video
+
+---
+ .../app/camera/engine/AeAfController.smali    | 47 ++++++++++++++
+ .../app/camera/engine/AeAfManagerImpl.smali   | 10 +++
+ .../camera/engine/core/CapabilityImpl.smali   | 29 +++++++++
+ .../engine/interfaces/AeAfManager.smali       |  3 +
+ .../camera/engine/interfaces/Capability.smali |  3 +
+ .../interfaces/CameraSettings$Key.smali       | 38 +++++++++++-
+ .../AeAfController$ApertureUpdate.smali       | 62 +++++++++++++++++++
+ .../repository/AbstractCameraSettings.smali   | 12 ++++
+ .../setting/repository/ApertureDefault.smali  | 19 ++++++
+ .../shootingmode/pro/ProPresenter.smali       | 42 +++++++++++++
+ .../shootingmode/pro/ProVideoPresenter.smali  | 42 +++++++++++++
+ .../app/camera/util/MakerParameter.smali      | 17 +++++
+ 12 files changed, 323 insertions(+), 1 deletion(-)
+ create mode 100644 smali_classes4/com/sec/android/app/camera/engine/AeAfController$ApertureUpdate.smali
+ create mode 100644 smali_classes4/com/sec/android/app/camera/setting/repository/ApertureDefault.smali
+
+diff --git a/smali_classes3/com/sec/android/app/camera/engine/AeAfController.smali b/smali_classes3/com/sec/android/app/camera/engine/AeAfController.smali
+index ff87c60..cc149a4 100644
+--- a/smali_classes3/com/sec/android/app/camera/engine/AeAfController.smali
++++ b/smali_classes3/com/sec/android/app/camera/engine/AeAfController.smali
+@@ -3155,3 +3155,50 @@
+ 
+     return-void
+ .end method
++
++.method setAperture(I)V
++    .registers 4
++
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, "setAperture : value="
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    const-string v1, "AeAfController"
++
++    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    iget-object v0, p0, Lcom/sec/android/app/camera/engine/AeAfController;->mEngine:Lcom/sec/android/app/camera/engine/CommonEngine;
++
++    invoke-virtual {v0}, Lcom/sec/android/app/camera/engine/CommonEngine;->getCapability()Lcom/sec/android/app/camera/engine/interfaces/Capability;
++
++    move-result-object v0
++
++    invoke-interface {v0}, Lcom/sec/android/app/camera/engine/interfaces/Capability;->isVariableLensApertureSupported()Z
++
++    move-result v0
++
++    if-nez v0, :cond_23
++
++    return-void
++
++    :cond_23
++    iget-object p0, p0, Lcom/sec/android/app/camera/engine/AeAfController;->mEngine:Lcom/sec/android/app/camera/engine/CommonEngine;
++
++    new-instance v0, Lcom/sec/android/app/camera/engine/AeAfController$ApertureUpdate;
++
++    invoke-direct {v0, p1}, Lcom/sec/android/app/camera/engine/AeAfController$ApertureUpdate;-><init>(I)V
++
++    invoke-virtual {p0, v0}, Lcom/sec/android/app/camera/engine/CommonEngine;->applySettings(Lcom/sec/android/app/camera/engine/interfaces/InternalEngine$MakerPublicSettingsUpdater;)V
++
++    return-void
++.end method
+diff --git a/smali_classes3/com/sec/android/app/camera/engine/AeAfManagerImpl.smali b/smali_classes3/com/sec/android/app/camera/engine/AeAfManagerImpl.smali
+index 748dc35..bff9437 100644
+--- a/smali_classes3/com/sec/android/app/camera/engine/AeAfManagerImpl.smali
++++ b/smali_classes3/com/sec/android/app/camera/engine/AeAfManagerImpl.smali
+@@ -6312,3 +6312,13 @@
+ 
+     return-void
+ .end method
++
++.method public setAperture(I)V
++    .locals 1
++
++    iget-object v0, p0, Lcom/sec/android/app/camera/engine/AeAfManagerImpl;->mAeAfController:Lcom/sec/android/app/camera/engine/AeAfController;
++
++    invoke-virtual {v0, p1}, Lcom/sec/android/app/camera/engine/AeAfController;->setAperture(I)V
++
++    return-void
++.end method
+diff --git a/smali_classes3/com/sec/android/app/camera/engine/core/CapabilityImpl.smali b/smali_classes3/com/sec/android/app/camera/engine/core/CapabilityImpl.smali
+index ed78f1d..6f668dd 100644
+--- a/smali_classes3/com/sec/android/app/camera/engine/core/CapabilityImpl.smali
++++ b/smali_classes3/com/sec/android/app/camera/engine/core/CapabilityImpl.smali
+@@ -4846,3 +4846,32 @@
+ 
+     return p0
+ .end method
++
++.method public isVariableLensApertureSupported()Z
++    .locals 2
++
++    iget-object v0, p0, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->mCamCapability:Lcom/samsung/android/camera/core2/CamCapability;
++
++    if-eqz v0, :fixed
++
++    iget-object v0, v0, Lcom/samsung/android/camera/core2/CamCapability;->i:Lcom/samsung/android/camera/core2/local/capability/LensCapability;
++
++    invoke-virtual {v0}, Lcom/samsung/android/camera/core2/local/capability/LensCapability;->b()[F
++
++    move-result-object v0
++
++    if-eqz v0, :fixed
++
++    array-length v0, v0
++
++    const/4 v1, 0x1
++
++    if-le v0, v1, :fixed
++
++    return v1
++
++    :fixed
++    const/4 v0, 0x0
++
++    return v0
++.end method
+diff --git a/smali_classes3/com/sec/android/app/camera/engine/interfaces/AeAfManager.smali b/smali_classes3/com/sec/android/app/camera/engine/interfaces/AeAfManager.smali
+index b0a9223..44043a1 100644
+--- a/smali_classes3/com/sec/android/app/camera/engine/interfaces/AeAfManager.smali
++++ b/smali_classes3/com/sec/android/app/camera/engine/interfaces/AeAfManager.smali
+@@ -123,3 +123,6 @@
+ 
+ .method public abstract unregisterAeAfUiStateChangeListener(Lcom/sec/android/app/camera/engine/interfaces/AeAfManager$AeAfUiStateChangeListener;)V
+ .end method
++
++.method public abstract setAperture(I)V
++.end method
+diff --git a/smali_classes3/com/sec/android/app/camera/engine/interfaces/Capability.smali b/smali_classes3/com/sec/android/app/camera/engine/interfaces/Capability.smali
+index f2a440a..0d1a4d1 100644
+--- a/smali_classes3/com/sec/android/app/camera/engine/interfaces/Capability.smali
++++ b/smali_classes3/com/sec/android/app/camera/engine/interfaces/Capability.smali
+@@ -421,3 +421,6 @@
+ 
+ .method public abstract isZslCaptureSupported()Z
+ .end method
++
++.method public abstract isVariableLensApertureSupported()Z
++.end method
+diff --git a/smali_classes3/com/sec/android/app/camera/interfaces/CameraSettings$Key.smali b/smali_classes3/com/sec/android/app/camera/interfaces/CameraSettings$Key.smali
+index 25071ff..2384cea 100644
+--- a/smali_classes3/com/sec/android/app/camera/interfaces/CameraSettings$Key.smali
++++ b/smali_classes3/com/sec/android/app/camera/interfaces/CameraSettings$Key.smali
+@@ -1076,6 +1076,10 @@
+ 
+ .field public static final enum ZOOM_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+ 
++.field public static final enum APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++.field public static final enum VIDEO_APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
+ .field public static final enum ZOOM_X100:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+ 
+ .field public static final enum ZOOM_X2:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+@@ -1091,7 +1095,7 @@
+ .method private static synthetic $values()[Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+     .locals 3
+ 
+-    const/16 v0, 0x1fc
++    const/16 v0, 0x1fe
+ 
+     new-array v0, v0, [Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+ 
+@@ -4143,6 +4147,18 @@
+ 
+     aput-object v1, v0, v2
+ 
++    sget-object v1, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    const/16 v2, 0x1fc
++
++    aput-object v1, v0, v2
++
++    sget-object v1, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->VIDEO_APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    const/16 v2, 0x1fd
++
++    aput-object v1, v0, v2
++
+     return-object v0
+ .end method
+ 
+@@ -9237,6 +9253,26 @@
+ 
+     sput-object v0, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->ZOOM_X100:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+ 
++    new-instance v0, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    const-string v2, "APERTURE_VALUE"
++
++    const/16 v3, 0x1fc
++
++    invoke-direct {v0, v2, v3, v1}, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;-><init>(Ljava/lang/String;ILcom/sec/android/app/camera/interfaces/CameraSettings$Type;)V
++
++    sput-object v0, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    new-instance v0, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    const-string v2, "VIDEO_APERTURE_VALUE"
++
++    const/16 v3, 0x1fd
++
++    invoke-direct {v0, v2, v3, v1}, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;-><init>(Ljava/lang/String;ILcom/sec/android/app/camera/interfaces/CameraSettings$Type;)V
++
++    sput-object v0, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->VIDEO_APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
+     invoke-static {}, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->$values()[Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+ 
+     move-result-object v0
+diff --git a/smali_classes4/com/sec/android/app/camera/engine/AeAfController$ApertureUpdate.smali b/smali_classes4/com/sec/android/app/camera/engine/AeAfController$ApertureUpdate.smali
+new file mode 100644
+index 0000000..c7867db
+--- /dev/null
++++ b/smali_classes4/com/sec/android/app/camera/engine/AeAfController$ApertureUpdate.smali
+@@ -0,0 +1,62 @@
++.class public final Lcom/sec/android/app/camera/engine/AeAfController$ApertureUpdate;
++.super Ljava/lang/Object;
++.implements Lcom/sec/android/app/camera/engine/interfaces/InternalEngine$MakerPublicSettingsUpdater;
++
++.field private final value:I
++
++.method public constructor <init>(I)V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput p1, p0, Lcom/sec/android/app/camera/engine/AeAfController$ApertureUpdate;->value:I
++
++    return-void
++.end method
++
++.method public update(Lcom/sec/android/app/camera/engine/interfaces/Engine$MakerSettings;)Z
++    .locals 1
++
++    iget v0, p0, Lcom/sec/android/app/camera/engine/AeAfController$ApertureUpdate;->value:I
++
++    invoke-static {v0, p1}, Lcom/sec/android/app/camera/engine/AeAfController$ApertureUpdate;->updateAperture(ILcom/sec/android/app/camera/engine/interfaces/Engine$MakerSettings;)Z
++
++    move-result v0
++
++    return v0
++.end method
++
++.method public static updateAperture(ILcom/sec/android/app/camera/engine/interfaces/Engine$MakerSettings;)Z
++    .registers 4
++
++    invoke-static {p0}, Lcom/sec/android/app/camera/util/MakerParameter;->getAperture(I)F
++
++    move-result p0
++
++    sget-object v0, Landroid/hardware/camera2/CaptureRequest;->LENS_APERTURE:Landroid/hardware/camera2/CaptureRequest$Key;
++
++    invoke-static {p0}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
++
++    move-result-object v1
++
++    invoke-interface {p1, v0, v1}, Lcom/sec/android/app/camera/engine/interfaces/Engine$MakerSettings;->equals(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_19
++
++    invoke-static {p0}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
++
++    move-result-object p0
++
++    invoke-interface {p1, v0, p0}, Lcom/sec/android/app/camera/engine/interfaces/Engine$MakerSettings;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
++
++    const/4 p0, 0x1
++
++    return p0
++
++    :cond_19
++    const/4 p0, 0x0
++
++    return p0
++.end method
+diff --git a/smali_classes4/com/sec/android/app/camera/setting/repository/AbstractCameraSettings.smali b/smali_classes4/com/sec/android/app/camera/setting/repository/AbstractCameraSettings.smali
+index 891226a..c3b8799 100644
+--- a/smali_classes4/com/sec/android/app/camera/setting/repository/AbstractCameraSettings.smali
++++ b/smali_classes4/com/sec/android/app/camera/setting/repository/AbstractCameraSettings.smali
+@@ -5691,6 +5691,18 @@
+ 
+     iget-object v0, p0, Lcom/sec/android/app/camera/setting/repository/AbstractCameraSettings;->mDefaultValueGetterMap:Ljava/util/EnumMap;
+ 
++    new-instance v3, Lcom/sec/android/app/camera/setting/repository/ApertureDefault;
++
++    invoke-direct {v3}, Lcom/sec/android/app/camera/setting/repository/ApertureDefault;-><init>()V
++
++    sget-object v1, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    invoke-virtual {v0, v1, v3}, Ljava/util/EnumMap;->put(Ljava/lang/Enum;Ljava/lang/Object;)Ljava/lang/Object;
++
++    sget-object v1, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->VIDEO_APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    invoke-virtual {v0, v1, v3}, Ljava/util/EnumMap;->put(Ljava/lang/Enum;Ljava/lang/Object;)Ljava/lang/Object;
++
+     sget-object v1, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->BACK_NORMAL_PHOTO_SHUTTER_SPEED:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+ 
+     new-instance v3, Lcom/sec/android/app/camera/setting/repository/q;
+diff --git a/smali_classes4/com/sec/android/app/camera/setting/repository/ApertureDefault.smali b/smali_classes4/com/sec/android/app/camera/setting/repository/ApertureDefault.smali
+new file mode 100644
+index 0000000..d257cd0
+--- /dev/null
++++ b/smali_classes4/com/sec/android/app/camera/setting/repository/ApertureDefault.smali
+@@ -0,0 +1,19 @@
++.class final Lcom/sec/android/app/camera/setting/repository/ApertureDefault;
++.super Ljava/lang/Object;
++.implements Lcom/sec/android/app/camera/setting/repository/ValueGetter;
++
++.method constructor <init>()V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method public get()I
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
+diff --git a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/ProPresenter.smali b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/ProPresenter.smali
+index 766d4c5..5f851de 100644
+--- a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/ProPresenter.smali
++++ b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/ProPresenter.smali
+@@ -5315,6 +5315,24 @@
+ .method public onStartPreviewPrepared(Lcom/sec/android/app/camera/interfaces/CameraId;Lcom/sec/android/app/camera/engine/interfaces/Capability;Lcom/sec/android/app/camera/engine/interfaces/Engine$MakerSettings;)V
+     .locals 7
+ 
++    invoke-interface {p2}, Lcom/sec/android/app/camera/engine/interfaces/Capability;->isVariableLensApertureSupported()Z
++
++    move-result v0
++
++    if-eqz v0, :aperture_ready
++
++    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/abstraction/AbstractShootingModePresenter;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
++
++    sget-object v1, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    invoke-interface {v0, v1}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->get(Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;)I
++
++    move-result v0
++
++    invoke-static {v0, p3}, Lcom/sec/android/app/camera/engine/AeAfController$ApertureUpdate;->updateAperture(ILcom/sec/android/app/camera/engine/interfaces/Engine$MakerSettings;)Z
++
++    :aperture_ready
++
+     iget-object p1, p0, Lcom/sec/android/app/camera/shootingmode/abstraction/AbstractShootingModePresenter;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
+ 
+     sget-object v0, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->SHUTTER_SPEED:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+@@ -5868,6 +5886,12 @@
+ .method public resetProSetting()V
+     .locals 2
+ 
++    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/abstraction/AbstractShootingModePresenter;->mEngine:Lcom/sec/android/app/camera/engine/interfaces/Engine;
++
++    iget-object v1, p0, Lcom/sec/android/app/camera/shootingmode/abstraction/AbstractShootingModePresenter;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
++
++    invoke-direct {p0, v0, v1}, Lcom/sec/android/app/camera/shootingmode/pro/ProPresenter;->resetAperture(Lcom/sec/android/app/camera/engine/interfaces/Engine;Lcom/sec/android/app/camera/interfaces/CameraSettings;)V
++
+     const-string v0, "ProPresenter"
+ 
+     const-string v1, "resetProSetting"
+@@ -6222,3 +6246,21 @@
+ 
+     return-void
+ .end method
++
++.method private resetAperture(Lcom/sec/android/app/camera/engine/interfaces/Engine;Lcom/sec/android/app/camera/interfaces/CameraSettings;)V
++    .locals 2
++
++    sget-object v0, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    const/4 v1, 0x0
++
++    invoke-interface {p2, v0, v1}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->set(Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;I)V
++
++    invoke-interface {p1}, Lcom/sec/android/app/camera/engine/interfaces/Engine;->getAeAfManager()Lcom/sec/android/app/camera/engine/interfaces/AeAfManager;
++
++    move-result-object v0
++
++    invoke-interface {v0, v1}, Lcom/sec/android/app/camera/engine/interfaces/AeAfManager;->setAperture(I)V
++
++    return-void
++.end method
+diff --git a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/ProVideoPresenter.smali b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/ProVideoPresenter.smali
+index 8cb9452..3fe4720 100644
+--- a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/ProVideoPresenter.smali
++++ b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/ProVideoPresenter.smali
+@@ -6934,6 +6934,24 @@
+ .method public onStartPreviewPrepared(Lcom/sec/android/app/camera/interfaces/CameraId;Lcom/sec/android/app/camera/engine/interfaces/Capability;Lcom/sec/android/app/camera/engine/interfaces/Engine$MakerSettings;)V
+     .locals 7
+ 
++    invoke-interface {p2}, Lcom/sec/android/app/camera/engine/interfaces/Capability;->isVariableLensApertureSupported()Z
++
++    move-result v0
++
++    if-eqz v0, :aperture_ready
++
++    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/abstraction/AbstractShootingModePresenter;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
++
++    sget-object v1, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->VIDEO_APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    invoke-interface {v0, v1}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->get(Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;)I
++
++    move-result v0
++
++    invoke-static {v0, p3}, Lcom/sec/android/app/camera/engine/AeAfController$ApertureUpdate;->updateAperture(ILcom/sec/android/app/camera/engine/interfaces/Engine$MakerSettings;)Z
++
++    :aperture_ready
++
+     iget-object p1, p0, Lcom/sec/android/app/camera/shootingmode/abstraction/AbstractShootingModePresenter;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
+ 
+     sget-object v0, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->SHUTTER_SPEED:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+@@ -7456,6 +7474,12 @@
+ .method public resetProSetting()V
+     .locals 2
+ 
++    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/abstraction/AbstractShootingModePresenter;->mEngine:Lcom/sec/android/app/camera/engine/interfaces/Engine;
++
++    iget-object v1, p0, Lcom/sec/android/app/camera/shootingmode/abstraction/AbstractShootingModePresenter;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
++
++    invoke-direct {p0, v0, v1}, Lcom/sec/android/app/camera/shootingmode/pro/ProVideoPresenter;->resetAperture(Lcom/sec/android/app/camera/engine/interfaces/Engine;Lcom/sec/android/app/camera/interfaces/CameraSettings;)V
++
+     const-string v0, "ProVideoPresenter"
+ 
+     const-string v1, "resetProSetting"
+@@ -7556,3 +7580,21 @@
+ 
+     return-void
+ .end method
++
++.method private resetAperture(Lcom/sec/android/app/camera/engine/interfaces/Engine;Lcom/sec/android/app/camera/interfaces/CameraSettings;)V
++    .locals 2
++
++    sget-object v0, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->VIDEO_APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    const/4 v1, 0x0
++
++    invoke-interface {p2, v0, v1}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->set(Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;I)V
++
++    invoke-interface {p1}, Lcom/sec/android/app/camera/engine/interfaces/Engine;->getAeAfManager()Lcom/sec/android/app/camera/engine/interfaces/AeAfManager;
++
++    move-result-object v0
++
++    invoke-interface {v0, v1}, Lcom/sec/android/app/camera/engine/interfaces/AeAfManager;->setAperture(I)V
++
++    return-void
++.end method
+diff --git a/smali_classes4/com/sec/android/app/camera/util/MakerParameter.smali b/smali_classes4/com/sec/android/app/camera/util/MakerParameter.smali
+index f9ab27c..0cc90f6 100644
+--- a/smali_classes4/com/sec/android/app/camera/util/MakerParameter.smali
++++ b/smali_classes4/com/sec/android/app/camera/util/MakerParameter.smali
+@@ -1630,3 +1630,20 @@
+ 
+     return p0
+ .end method
++
++.method public static getAperture(I)F
++    .registers 2
++
++    const/4 v0, 0x1
++
++    if-eq p0, v0, :cond_6
++
++    const/high16 p0, 0x3fc00000
++
++    return p0
++
++    :cond_6
++    const p0, 0x4019999a
++
++    return p0
++.end method

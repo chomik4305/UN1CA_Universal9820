@@ -1,0 +1,546 @@
+From 5c43deaffd28c766ba2891f4b3260b3752f41476 Mon Sep 17 00:00:00 2001
+From: chomik4305 <chomikchomik000@gmail.com>
+Date: Sun, 27 Dec 2026 14:09:57 +0100
+Subject: [PATCH] Restore the Pro shutter slider aperture button
+
+---
+ .../ic_camera_pro_mode_ic_manual_f15_dark.xml |   6 +
+ ...ic_camera_pro_mode_ic_manual_f15_light.xml |   6 +
+ .../ic_camera_pro_mode_ic_manual_f24_dark.xml |   6 +
+ ...ic_camera_pro_mode_ic_manual_f24_light.xml |   6 +
+ .../shooting_mode_pro_slider_container.xml    |   1 +
+ res/values/public.xml                         |   5 +
+ ...ProSliderContainerContract$Presenter.smali |   6 +
+ .../ProSliderContainerContract$View.smali     |   3 +
+ .../ProSliderContainerManager.smali           |  30 +++
+ .../ProSliderContainerPresenter.smali         |  83 +++++++
+ .../ProSliderContainerView.smali              | 210 ++++++++++++++++++
+ 11 files changed, 362 insertions(+)
+ create mode 100644 res/drawable/ic_camera_pro_mode_ic_manual_f15_dark.xml
+ create mode 100644 res/drawable/ic_camera_pro_mode_ic_manual_f15_light.xml
+ create mode 100644 res/drawable/ic_camera_pro_mode_ic_manual_f24_dark.xml
+ create mode 100644 res/drawable/ic_camera_pro_mode_ic_manual_f24_light.xml
+
+diff --git a/res/drawable/ic_camera_pro_mode_ic_manual_f15_dark.xml b/res/drawable/ic_camera_pro_mode_ic_manual_f15_dark.xml
+new file mode 100644
+index 0000000..4302304
+--- /dev/null
++++ b/res/drawable/ic_camera_pro_mode_ic_manual_f15_dark.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector android:height="48.0dp" android:width="48.0dp" android:viewportWidth="48.0" android:viewportHeight="48.0"
++  xmlns:android="http://schemas.android.com/apk/res/android">
++    <path android:fillColor="#ffffff" android:pathData="M8,13L40,13A4,4 0,0 1,44 17L44,31A4,4 0,0 1,40 35L8,35A4,4 0,0 1,4 31L4,17A4,4 0,0 1,8 13z" android:strokeColor="#00000000" android:strokeWidth="1.0" android:fillAlpha="0.2" android:fillType="evenOdd" />
++    <path android:fillColor="#fcfcfc" android:pathData="M15.198,20.107L15.198,27.893L13.856,27.893L13.856,20.107L15.198,20.107ZM18.374,23.513L18.374,24.578L14.856,24.578L14.856,23.513L18.374,23.513ZM18.818,20.107L18.818,21.177L14.856,21.177L14.856,20.107L18.818,20.107ZM23.203,20.080L23.203,27.893L21.914,27.893L21.914,21.610L20.005,22.257L20.005,21.193L23.048,20.080L23.203,20.080ZM26.037,27.251Q26.037,26.952 26.241,26.746Q26.444,26.540 26.791,26.540Q27.144,26.540 27.345,26.746Q27.545,26.952 27.545,27.251Q27.545,27.551 27.345,27.754Q27.144,27.957 26.791,27.957Q26.444,27.957 26.241,27.754Q26.037,27.551 26.037,27.251ZM30.305,24.273L29.278,24.021L29.700,20.107L33.898,20.107L33.898,21.198L30.770,21.198L30.556,23.107Q30.738,23.000 31.059,22.896Q31.380,22.791 31.791,22.791Q32.342,22.791 32.778,22.971Q33.214,23.150 33.519,23.489Q33.823,23.829 33.984,24.313Q34.144,24.797 34.144,25.401Q34.144,25.941 33.987,26.412Q33.829,26.882 33.513,27.241Q33.198,27.599 32.719,27.799Q32.241,28.000 31.588,28.000Q31.102,28.000 30.655,27.858Q30.208,27.717 29.856,27.436Q29.503,27.155 29.289,26.741Q29.075,26.326 29.043,25.786L30.305,25.786Q30.353,26.166 30.516,26.430Q30.679,26.695 30.952,26.834Q31.225,26.973 31.583,26.973Q31.909,26.973 32.144,26.858Q32.380,26.743 32.537,26.527Q32.695,26.310 32.773,26.016Q32.850,25.722 32.850,25.364Q32.850,25.021 32.762,24.738Q32.674,24.455 32.500,24.246Q32.326,24.037 32.064,23.922Q31.802,23.807 31.460,23.807Q31.000,23.807 30.757,23.941Q30.513,24.075 30.305,24.273Z" android:strokeColor="#00000000" android:strokeWidth="1.0" android:fillType="nonZero" />
++</vector>
+diff --git a/res/drawable/ic_camera_pro_mode_ic_manual_f15_light.xml b/res/drawable/ic_camera_pro_mode_ic_manual_f15_light.xml
+new file mode 100644
+index 0000000..e0dccc2
+--- /dev/null
++++ b/res/drawable/ic_camera_pro_mode_ic_manual_f15_light.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector android:height="48.0dp" android:width="48.0dp" android:viewportWidth="48.0" android:viewportHeight="48.0"
++  xmlns:android="http://schemas.android.com/apk/res/android">
++    <path android:fillColor="#000000" android:pathData="M8,13L40,13A4,4 0,0 1,44 17L44,31A4,4 0,0 1,40 35L8,35A4,4 0,0 1,4 31L4,17A4,4 0,0 1,8 13z" android:strokeColor="#00000000" android:strokeWidth="1.0" android:fillAlpha="0.32" android:fillType="evenOdd" />
++    <path android:fillColor="#fcfcfc" android:pathData="M15.198,20.107L15.198,27.893L13.856,27.893L13.856,20.107L15.198,20.107ZM18.374,23.513L18.374,24.578L14.856,24.578L14.856,23.513L18.374,23.513ZM18.818,20.107L18.818,21.177L14.856,21.177L14.856,20.107L18.818,20.107ZM23.203,20.080L23.203,27.893L21.914,27.893L21.914,21.610L20.005,22.257L20.005,21.193L23.048,20.080L23.203,20.080ZM26.037,27.251Q26.037,26.952 26.241,26.746Q26.444,26.540 26.791,26.540Q27.144,26.540 27.345,26.746Q27.545,26.952 27.545,27.251Q27.545,27.551 27.345,27.754Q27.144,27.957 26.791,27.957Q26.444,27.957 26.241,27.754Q26.037,27.551 26.037,27.251ZM30.305,24.273L29.278,24.021L29.700,20.107L33.898,20.107L33.898,21.198L30.770,21.198L30.556,23.107Q30.738,23.000 31.059,22.896Q31.380,22.791 31.791,22.791Q32.342,22.791 32.778,22.971Q33.214,23.150 33.519,23.489Q33.823,23.829 33.984,24.313Q34.144,24.797 34.144,25.401Q34.144,25.941 33.987,26.412Q33.829,26.882 33.513,27.241Q33.198,27.599 32.719,27.799Q32.241,28.000 31.588,28.000Q31.102,28.000 30.655,27.858Q30.208,27.717 29.856,27.436Q29.503,27.155 29.289,26.741Q29.075,26.326 29.043,25.786L30.305,25.786Q30.353,26.166 30.516,26.430Q30.679,26.695 30.952,26.834Q31.225,26.973 31.583,26.973Q31.909,26.973 32.144,26.858Q32.380,26.743 32.537,26.527Q32.695,26.310 32.773,26.016Q32.850,25.722 32.850,25.364Q32.850,25.021 32.762,24.738Q32.674,24.455 32.500,24.246Q32.326,24.037 32.064,23.922Q31.802,23.807 31.460,23.807Q31.000,23.807 30.757,23.941Q30.513,24.075 30.305,24.273Z" android:strokeColor="#00000000" android:strokeWidth="1.0" android:fillType="nonZero" />
++</vector>
+diff --git a/res/drawable/ic_camera_pro_mode_ic_manual_f24_dark.xml b/res/drawable/ic_camera_pro_mode_ic_manual_f24_dark.xml
+new file mode 100644
+index 0000000..3c90cb6
+--- /dev/null
++++ b/res/drawable/ic_camera_pro_mode_ic_manual_f24_dark.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector android:height="48.0dp" android:width="48.0dp" android:viewportWidth="48.0" android:viewportHeight="48.0"
++  xmlns:android="http://schemas.android.com/apk/res/android">
++    <path android:fillColor="#ffffff" android:pathData="M8,13L40,13A4,4 0,0 1,44 17L44,31A4,4 0,0 1,40 35L8,35A4,4 0,0 1,4 31L4,17A4,4 0,0 1,8 13z" android:strokeColor="#00000000" android:strokeWidth="1.0" android:fillAlpha="0.2" android:fillType="evenOdd" />
++    <path android:fillColor="#fcfcfc" android:pathData="M15.112,20.107L15.112,27.893L13.770,27.893L13.770,20.107L15.112,20.107ZM18.289,23.513L18.289,24.578L14.770,24.578L14.770,23.513L18.289,23.513ZM18.733,20.107L18.733,21.177L14.770,21.177L14.770,20.107L18.733,20.107ZM24.818,26.866L24.818,27.893L19.599,27.893L19.599,27.011L22.134,24.246Q22.551,23.775 22.791,23.433Q23.032,23.091 23.131,22.816Q23.230,22.540 23.230,22.278Q23.230,21.909 23.094,21.628Q22.957,21.348 22.695,21.185Q22.433,21.021 22.059,21.021Q21.626,21.021 21.332,21.209Q21.037,21.396 20.888,21.725Q20.738,22.053 20.738,22.476L19.449,22.476Q19.449,21.797 19.759,21.233Q20.070,20.668 20.658,20.334Q21.246,20.000 22.075,20.000Q22.856,20.000 23.401,20.262Q23.947,20.524 24.233,21.005Q24.519,21.487 24.519,22.144Q24.519,22.508 24.401,22.866Q24.283,23.225 24.067,23.580Q23.850,23.936 23.556,24.291Q23.262,24.647 22.909,25.011L21.225,26.866L24.818,26.866ZM25.952,27.251Q25.952,26.952 26.155,26.746Q26.358,26.540 26.706,26.540Q27.059,26.540 27.259,26.746Q27.460,26.952 27.460,27.251Q27.460,27.551 27.259,27.754Q27.059,27.957 26.706,27.957Q26.358,27.957 26.155,27.754Q25.952,27.551 25.952,27.251ZM34.230,25.118L34.230,26.144L28.615,26.144L28.572,25.369L31.930,20.107L32.962,20.107L31.845,22.021L29.914,25.118L34.230,25.118ZM33.257,20.107L33.257,27.893L31.968,27.893L31.968,20.107L33.257,20.107Z" android:strokeColor="#00000000" android:strokeWidth="1.0" android:fillType="nonZero" />
++</vector>
+diff --git a/res/drawable/ic_camera_pro_mode_ic_manual_f24_light.xml b/res/drawable/ic_camera_pro_mode_ic_manual_f24_light.xml
+new file mode 100644
+index 0000000..6da6546
+--- /dev/null
++++ b/res/drawable/ic_camera_pro_mode_ic_manual_f24_light.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector android:height="48.0dp" android:width="48.0dp" android:viewportWidth="48.0" android:viewportHeight="48.0"
++  xmlns:android="http://schemas.android.com/apk/res/android">
++    <path android:fillColor="#000000" android:pathData="M8,13L40,13A4,4 0,0 1,44 17L44,31A4,4 0,0 1,40 35L8,35A4,4 0,0 1,4 31L4,17A4,4 0,0 1,8 13z" android:strokeColor="#00000000" android:strokeWidth="1.0" android:fillAlpha="0.32" android:fillType="evenOdd" />
++    <path android:fillColor="#fcfcfc" android:pathData="M15.112,20.107L15.112,27.893L13.770,27.893L13.770,20.107L15.112,20.107ZM18.289,23.513L18.289,24.578L14.770,24.578L14.770,23.513L18.289,23.513ZM18.733,20.107L18.733,21.177L14.770,21.177L14.770,20.107L18.733,20.107ZM24.818,26.866L24.818,27.893L19.599,27.893L19.599,27.011L22.134,24.246Q22.551,23.775 22.791,23.433Q23.032,23.091 23.131,22.816Q23.230,22.540 23.230,22.278Q23.230,21.909 23.094,21.628Q22.957,21.348 22.695,21.185Q22.433,21.021 22.059,21.021Q21.626,21.021 21.332,21.209Q21.037,21.396 20.888,21.725Q20.738,22.053 20.738,22.476L19.449,22.476Q19.449,21.797 19.759,21.233Q20.070,20.668 20.658,20.334Q21.246,20.000 22.075,20.000Q22.856,20.000 23.401,20.262Q23.947,20.524 24.233,21.005Q24.519,21.487 24.519,22.144Q24.519,22.508 24.401,22.866Q24.283,23.225 24.067,23.580Q23.850,23.936 23.556,24.291Q23.262,24.647 22.909,25.011L21.225,26.866L24.818,26.866ZM25.952,27.251Q25.952,26.952 26.155,26.746Q26.358,26.540 26.706,26.540Q27.059,26.540 27.259,26.746Q27.460,26.952 27.460,27.251Q27.460,27.551 27.259,27.754Q27.059,27.957 26.706,27.957Q26.358,27.957 26.155,27.754Q25.952,27.551 25.952,27.251ZM34.230,25.118L34.230,26.144L28.615,26.144L28.572,25.369L31.930,20.107L32.962,20.107L31.845,22.021L29.914,25.118L34.230,25.118ZM33.257,20.107L33.257,27.893L31.968,27.893L31.968,20.107L33.257,20.107Z" android:strokeColor="#00000000" android:strokeWidth="1.0" android:fillType="nonZero" />
++</vector>
+diff --git a/res/layout/shooting_mode_pro_slider_container.xml b/res/layout/shooting_mode_pro_slider_container.xml
+index cee9f50..c7bf187 100644
+--- a/res/layout/shooting_mode_pro_slider_container.xml
++++ b/res/layout/shooting_mode_pro_slider_container.xml
+@@ -10,4 +10,5 @@
+     <com.sec.android.app.camera.widget.StrokedTextView android:textSize="@dimen/pro_slider_center_text_size" android:textColor="@color/pro_scroll_text_active" android:gravity="center" android:id="@id/activeTextView" android:tag="layout/shooting_mode_pro_slider_container_6" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/pro_slider_text_height" android:layout_marginTop="@dimen/pro_slider_text_top_margin" android:layout_centerHorizontal="true" android:importantForAccessibility="no" android:textAlignment="center" app:textViewStroke="true" app:textViewStrokeColor="@color/pro_text_stroke_color" app:textViewStrokeWidth="@integer/default_stroke_width" style="@style/SecSemiBold" />
+     <ImageView android:id="@id/activeTickMark" android:tag="layout/shooting_mode_pro_slider_container_7" android:visibility="visible" android:layout_width="@dimen/pro_slider_center_bar_width" android:layout_height="@dimen/pro_slider_center_bar_height" android:layout_marginBottom="@dimen/pro_slider_bottom_margin" android:src="@drawable/camera_pro_bar_shortcut_focus" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true" android:contentDescription="@null" />
+     <Button android:id="@id/manual_auto_button" android:tag="layout/shooting_mode_pro_slider_container_8" android:visibility="gone" android:layout_width="@dimen/pro_auto_button_size" android:layout_height="@dimen/pro_auto_button_size" android:layout_alignParentBottom="true" android:layout_marginStart="@dimen/pro_auto_button_start_margin" android:layout_alignParentStart="true" />
++    <Button android:id="@id/aperture_button" android:visibility="gone" android:layout_width="@dimen/pro_auto_button_size" android:layout_height="@dimen/pro_auto_button_size" android:layout_alignParentBottom="true" android:layout_marginEnd="@dimen/pro_auto_button_start_margin" android:layout_alignParentEnd="true" />
+ </merge>
+diff --git a/res/values/public.xml b/res/values/public.xml
+index b538fe8..71769cf 100644
+--- a/res/values/public.xml
++++ b/res/values/public.xml
+@@ -8984,6 +8984,10 @@
+     <public type="drawable" name="zoom_rocker_slider_button_ripple" id="0x7f080e21" />
+     <public type="drawable" name="zoom_rocker_slider_minus" id="0x7f080e22" />
+     <public type="drawable" name="zoom_rocker_slider_plus" id="0x7f080e23" />
++    <public type="drawable" name="ic_camera_pro_mode_ic_manual_f15_dark" id="0x7f080e24" />
++    <public type="drawable" name="ic_camera_pro_mode_ic_manual_f15_light" id="0x7f080e25" />
++    <public type="drawable" name="ic_camera_pro_mode_ic_manual_f24_dark" id="0x7f080e26" />
++    <public type="drawable" name="ic_camera_pro_mode_ic_manual_f24_light" id="0x7f080e27" />
+     <public type="fraction" name="about_page_margin" id="0x7f090000" />
+     <public type="fraction" name="frame_watermark_a_bottom_margin" id="0x7f090001" />
+     <public type="fraction" name="frame_watermark_a_brand_name_text_height" id="0x7f090002" />
+@@ -10759,6 +10763,7 @@
+     <public type="id" name="zoom_text_layout" id="0x7f0a06d4" />
+     <public type="id" name="zoom_text_view" id="0x7f0a06d5" />
+     <public type="id" name="zoom_tick_slider_stub" id="0x7f0a06d6" />
++    <public type="id" name="aperture_button" id="0x7f0a06d7" />
+     <public type="integer" name="animation_duration_ae_af_circle_alpha" id="0x7f0b0000" />
+     <public type="integer" name="animation_duration_ae_af_circle_scale" id="0x7f0b0001" />
+     <public type="integer" name="animation_duration_ae_af_lock_scale_down" id="0x7f0b0002" />
+diff --git a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$Presenter.smali b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$Presenter.smali
+index b3a782e..6b078d3 100644
+--- a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$Presenter.smali
++++ b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$Presenter.smali
+@@ -60,3 +60,9 @@
+ 
+ .method public abstract onSliderValueChanged(II)V
+ .end method
++
++.method public abstract getAperture()I
++.end method
++
++.method public abstract onApertureButtonClicked()V
++.end method
+diff --git a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$View.smali b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$View.smali
+index 56551d8..5ec0da1 100644
+--- a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$View.smali
++++ b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$View.smali
+@@ -93,3 +93,6 @@
+ 
+ .method public abstract updateButtonBackground(I)V
+ .end method
++
++.method public abstract setVariableLensApertureValue(I)V
++.end method
+diff --git a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerManager.smali b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerManager.smali
+index c5718f0..8ee437f 100644
+--- a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerManager.smali
++++ b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerManager.smali
+@@ -730,3 +730,33 @@
+ 
+     return-void
+ .end method
++
++.method public isVariableLensApertureSupported()Z
++    .registers 1
++
++    iget-object p0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerManager;->mEngine:Lcom/sec/android/app/camera/engine/interfaces/Engine;
++
++    invoke-interface {p0}, Lcom/sec/android/app/camera/engine/interfaces/Engine;->getCapability()Lcom/sec/android/app/camera/engine/interfaces/Capability;
++
++    move-result-object p0
++
++    invoke-interface {p0}, Lcom/sec/android/app/camera/engine/interfaces/Capability;->isVariableLensApertureSupported()Z
++
++    move-result p0
++
++    return p0
++.end method
++
++.method public setAperture(I)V
++    .locals 1
++
++    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerManager;->mEngine:Lcom/sec/android/app/camera/engine/interfaces/Engine;
++
++    invoke-interface {v0}, Lcom/sec/android/app/camera/engine/interfaces/Engine;->getAeAfManager()Lcom/sec/android/app/camera/engine/interfaces/AeAfManager;
++
++    move-result-object v0
++
++    invoke-interface {v0, p1}, Lcom/sec/android/app/camera/engine/interfaces/AeAfManager;->setAperture(I)V
++
++    return-void
++.end method
+diff --git a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerPresenter.smali b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerPresenter.smali
+index c01652a..6675190 100644
+--- a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerPresenter.smali
++++ b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerPresenter.smali
+@@ -3208,3 +3208,86 @@
+ 
+     return-void
+ .end method
++
++.method private getApertureKey()Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++    .locals 1
++
++    iget-boolean v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerPresenter;->mIsVideo:Z
++
++    if-eqz v0, :photo
++
++    sget-object v0, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->VIDEO_APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    return-object v0
++
++    :photo
++    sget-object v0, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->APERTURE_VALUE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    return-object v0
++.end method
++
++.method public getAperture()I
++    .locals 2
++
++    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerPresenter;->mManager:Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerManager;
++
++    if-eqz v0, :fixed
++
++    invoke-virtual {v0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerManager;->isVariableLensApertureSupported()Z
++
++    move-result v0
++
++    if-eqz v0, :fixed
++
++    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerPresenter;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
++
++    invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerPresenter;->getApertureKey()Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    move-result-object v1
++
++    invoke-interface {v0, v1}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->get(Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;)I
++
++    move-result v0
++
++    and-int/lit8 v0, v0, 0x1
++
++    return v0
++
++    :fixed
++    const/4 v0, -0x1
++
++    return v0
++.end method
++
++.method public onApertureButtonClicked()V
++    .locals 3
++
++    invoke-virtual {p0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerPresenter;->getAperture()I
++
++    move-result v0
++
++    if-ltz v0, :done
++
++    add-int/lit8 v0, v0, 0x1
++
++    rem-int/lit8 v0, v0, 0x2
++
++    iget-object v1, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerPresenter;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
++
++    invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerPresenter;->getApertureKey()Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
++
++    move-result-object v2
++
++    invoke-interface {v1, v2, v0}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->set(Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;I)V
++
++    iget-object v1, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerPresenter;->mManager:Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerManager;
++
++    invoke-virtual {v1, v0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerManager;->setAperture(I)V
++
++    iget-object v1, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerPresenter;->mView:Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$View;
++
++    invoke-interface {v1, v0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$View;->setVariableLensApertureValue(I)V
++
++    :done
++    return-void
++.end method
+diff --git a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView.smali b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView.smali
+index cba4f1c..6cdc497 100644
+--- a/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView.smali
++++ b/smali_classes4/com/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView.smali
+@@ -3,6 +3,7 @@
+ .source "SourceFile"
+ 
+ # interfaces
++.implements Landroid/view/View$OnClickListener;
+ .implements Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$View;
+ .implements LS2/z;
+ .implements Lcom/sec/android/app/camera/shootingmode/pro/widget/ProHorizontalScrollView$KeyboardEventListener;
+@@ -46,6 +47,10 @@
+ 
+ .field private mActiveSlider:I
+ 
++.field private mApertureButton:Landroid/widget/Button;
++
++.field private mIsDarkMode:Z
++
+ .field private mBlackAreaBottomPosition:I
+ 
+ .field private mIsScrolling:Z
+@@ -857,6 +862,18 @@
+ 
+     iput-object p1, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mViewBinding:LD2/W3;
+ 
++    const v0, 0x7f0a06d7
++
++    invoke-virtual {p0, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
++
++    move-result-object v0
++
++    check-cast v0, Landroid/widget/Button;
++
++    iput-object v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mApertureButton:Landroid/widget/Button;
++
++    invoke-virtual {v0, p0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
++
+     return-void
+ .end method
+ 
+@@ -1535,6 +1552,8 @@
+ 
+     iput p1, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mActiveSlider:I
+ 
++    invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->updateApertureButton()V
++
+     return-void
+ .end method
+ 
+@@ -1639,6 +1658,8 @@
+ 
+     iput p1, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mActiveSlider:I
+ 
++    invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->updateApertureButton()V
++
+     return-void
+ .end method
+ 
+@@ -1846,6 +1867,8 @@
+ 
+     iput v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mActiveSlider:I
+ 
++    invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->updateApertureButton()V
++
+     const/4 v0, 0x0
+ 
+     iput-boolean v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mIsScrolling:Z
+@@ -2264,6 +2287,10 @@
+ .method public onOrientationChanged(I)V
+     .locals 1
+ 
++    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mApertureButton:Landroid/widget/Button;
++
++    invoke-direct {p0, v0, p1}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->rotateButton(Landroid/view/View;I)V
++
+     iput p1, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mOrientation:I
+ 
+     iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mViewBinding:LD2/W3;
+@@ -2422,6 +2449,10 @@
+ .method public setSliderEnabled(Z)V
+     .locals 1
+ 
++    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mApertureButton:Landroid/widget/Button;
++
++    invoke-virtual {v0, p1}, Landroid/view/View;->setEnabled(Z)V
++
+     iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mViewBinding:LD2/W3;
+ 
+     iget-object v0, v0, LD2/W3;->e:Lcom/sec/android/app/camera/shootingmode/pro/widget/ProHorizontalScrollView;
+@@ -2699,6 +2730,8 @@
+ 
+     iput p1, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mActiveSlider:I
+ 
++    invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->updateApertureButton()V
++
+     goto :goto_0
+ 
+     :cond_4
+@@ -2766,6 +2799,20 @@
+ 
+     iget v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mBlackAreaBottomPosition:I
+ 
++    if-le p1, v0, :light_aperture
++
++    const/4 v1, 0x1
++
++    goto :update_aperture
++
++    :light_aperture
++    const/4 v1, 0x0
++
++    :update_aperture
++    iput-boolean v1, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mIsDarkMode:Z
++
++    invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->updateApertureButton()V
++
+     if-le p1, v0, :cond_1
+ 
+     iget-object p1, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mViewBinding:LD2/W3;
+@@ -2806,3 +2853,166 @@
+     :goto_1
+     return-void
+ .end method
++
++.method private getApertureDrawable(I)Landroid/graphics/drawable/Drawable;
++    .registers 4
++
++    const/4 v0, 0x0
++
++    if-eqz p1, :cond_31
++
++    const/4 v1, 0x1
++
++    if-ne p1, v1, :cond_1a
++
++    iget-boolean p1, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mIsDarkMode:Z
++
++    invoke-virtual {p0}, Landroid/widget/RelativeLayout;->getResources()Landroid/content/res/Resources;
++
++    move-result-object p0
++
++    if-eqz p1, :cond_12
++
++    const p1, 0x7f080e26
++
++    goto :goto_15
++
++    :cond_12
++    const p1, 0x7f080e27
++
++    :goto_15
++    invoke-virtual {p0, p1, v0}, Landroid/content/res/Resources;->getDrawable(ILandroid/content/res/Resources$Theme;)Landroid/graphics/drawable/Drawable;
++
++    move-result-object p0
++
++    return-object p0
++
++    :cond_1a
++    new-instance p0, Landroid/content/res/Resources$NotFoundException;
++
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, "Not found aperture resource = "
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-direct {p0, p1}, Landroid/content/res/Resources$NotFoundException;-><init>(Ljava/lang/String;)V
++
++    throw p0
++
++    :cond_31
++    iget-boolean p1, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mIsDarkMode:Z
++
++    invoke-virtual {p0}, Landroid/widget/RelativeLayout;->getResources()Landroid/content/res/Resources;
++
++    move-result-object p0
++
++    if-eqz p1, :cond_3d
++
++    const p1, 0x7f080e24
++
++    goto :goto_40
++
++    :cond_3d
++    const p1, 0x7f080e25
++
++    :goto_40
++    invoke-virtual {p0, p1, v0}, Landroid/content/res/Resources;->getDrawable(ILandroid/content/res/Resources$Theme;)Landroid/graphics/drawable/Drawable;
++
++    move-result-object p0
++
++    return-object p0
++.end method
++
++.method public onClick(Landroid/view/View;)V
++    .locals 2
++
++    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mApertureButton:Landroid/widget/Button;
++
++    if-ne p1, v0, :done
++
++    iget v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mActiveSlider:I
++
++    const/4 v1, 0x2
++
++    if-ne v0, v1, :done
++
++    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mPresenter:Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$Presenter;
++
++    if-eqz v0, :done
++
++    invoke-interface {v0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$Presenter;->onApertureButtonClicked()V
++
++    :done
++    return-void
++.end method
++
++.method private updateApertureButton()V
++    .locals 2
++
++    iget v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mActiveSlider:I
++
++    const/4 v1, 0x2
++
++    if-ne v0, v1, :hide
++
++    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mPresenter:Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$Presenter;
++
++    if-eqz v0, :hide
++
++    invoke-interface {v0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$Presenter;->getAperture()I
++
++    move-result v0
++
++    if-ltz v0, :hide
++
++    invoke-virtual {p0, v0}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->setVariableLensApertureValue(I)V
++
++    const/4 v0, 0x0
++
++    goto :visibility
++
++    :hide
++    const/16 v0, 0x8
++
++    :visibility
++    iget-object v1, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mApertureButton:Landroid/widget/Button;
++
++    invoke-virtual {v1, v0}, Landroid/view/View;->setVisibility(I)V
++
++    return-void
++.end method
++
++.method public setVariableLensApertureValue(I)V
++    .locals 2
++
++    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->mApertureButton:Landroid/widget/Button;
++
++    invoke-direct {p0, p1}, Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerView;->getApertureDrawable(I)Landroid/graphics/drawable/Drawable;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V
++
++    if-nez p1, :narrow
++
++    const-string v1, "f/1.5"
++
++    goto :label
++
++    :narrow
++    const-string v1, "f/2.4"
++
++    :label
++    invoke-virtual {v0, v1}, Landroid/view/View;->setContentDescription(Ljava/lang/CharSequence;)V
++
++    return-void
++.end method

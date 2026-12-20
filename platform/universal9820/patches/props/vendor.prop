@@ -1,0 +1,13 @@
+# Enable updateable APEX images
+ro.apex.updatable=true
+
+# Enable IncrementalFS
+ro.incremental.enable=yes
+
+# Enable FS Verity
+ro.apk_verity.mode=2
+
+# SF flags
+debug.sf.latch_unsignaled=1
+debug.sf.high_fps_late_app_phase_offset_ns=0
+debug.sf.high_fps_late_sf_phase_offset_ns=0

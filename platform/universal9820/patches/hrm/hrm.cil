@@ -1,0 +1,2 @@
+(allow platform_app_33_0 sysfs_ski_sensor_readable (file (getattr open read)))
+(allow platform_app_33_0 sysfs_ski_sensor_writable (file (getattr open read)))

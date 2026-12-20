@@ -1,0 +1,260 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: chomik4305 <chomikchomik000@gmail.com>
+Date: Sun, 20 Dec 2026 17:07:00 +0100
+Subject: [PATCH] Adjust Camera UI for the right cutout
+
+---
+ .../keyscreen/quicksetting/QuickSettingView.smali  |  117 ++++++++++++++++++++
+ .../QuickSettingIndicatorItemDecoration.smali      |   35 ---
+ .../app/camera/preview/PreviewManagerImpl.smali    |   41 +++++++
+ 3 files changed, 162 insertions(+), 31 deletions(-)
+
+diff --git a/smali_classes3/com/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingView.smali b/smali_classes3/com/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingView.smali
+--- a/smali_classes3/com/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingView.smali
++++ b/smali_classes3/com/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingView.smali
+@@ -1623,7 +1623,7 @@
+ .end method
+ 
+ .method private initGuideLine()V
+-    .locals 2
++    .locals 5
+ 
+     iget-object v0, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingView;->mViewBinding:LD2/S;
+ 
+@@ -1649,6 +1649,8 @@
+ 
+     invoke-virtual {v0, v1}, Landroidx/constraintlayout/widget/Guideline;->setGuidelinePercent(F)V
+ 
++    invoke-direct {p0}, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingView;->fitStatusRow()V
++
+     iget-object p0, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingView;->mViewBinding:LD2/S;
+ 
+     iget-object p0, p0, LD2/S;->h:Landroidx/constraintlayout/widget/Guideline;
+@@ -1661,6 +1663,70 @@
+ 
+     invoke-virtual {p0, v0}, Landroidx/constraintlayout/widget/Guideline;->setGuidelinePercent(F)V
+ 
++    # UN1CA: center the indicator strip on the status bar height in portrait.
++    invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
++
++    move-result-object v0
++
++    iget v0, v0, Landroid/content/res/Configuration;->orientation:I
++
++    const/4 v2, 0x1
++
++    if-ne v0, v2, :cond_un1ca_sb_done
++
++    invoke-virtual {v1}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
++
++    move-result-object v0
++
++    iget v4, v0, Landroid/util/DisplayMetrics;->heightPixels:I
++
++    if-lez v4, :cond_un1ca_sb_done
++
++    const-string v2, "status_bar_height"
++
++    const-string v3, "dimen"
++
++    const-string v0, "android"
++
++    invoke-virtual {v1, v2, v3, v0}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
++
++    move-result v2
++
++    if-lez v2, :cond_un1ca_sb_done
++
++    invoke-virtual {v1, v2}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
++
++    move-result v2
++
++    if-lez v2, :cond_un1ca_sb_done
++
++    const v3, 0x7f07076a
++
++    invoke-virtual {v1, v3}, Landroid/content/res/Resources;->getDimension(I)F
++
++    move-result v3
++
++    int-to-float v2, v2
++
++    int-to-float v4, v4
++
++    const/high16 v0, 0x3f000000    # 0.5f
++
++    mul-float/2addr v2, v0
++
++    mul-float/2addr v3, v0
++
++    add-float/2addr v2, v3
++
++    div-float/2addr v2, v4
++
++    invoke-virtual {p0, v2}, Landroidx/constraintlayout/widget/Guideline;->setGuidelinePercent(F)V
++
++    :cond_un1ca_sb_done
+     return-void
+ .end method
+ 
+@@ -7688,3 +7754,57 @@
+     :cond_a
+     return-void
+ .end method
++
++.method private fitStatusRow()V
++    .locals 7
++    invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
++    move-result-object v0
++    invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
++    move-result-object v1
++    iget v1, v1, Landroid/content/res/Configuration;->orientation:I
++    iget-object v2, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingView;->mViewBinding:LD2/S;
++    iget-object v2, v2, LD2/S;->j:Landroidx/constraintlayout/widget/ConstraintLayout;
++    invoke-virtual {v2}, Landroid/view/View;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
++    move-result-object v3
++    const/4 v4, -0x1
++    iput v4, v3, Landroid/view/ViewGroup$LayoutParams;->width:I
++    const/4 v4, 0x0
++    invoke-virtual {v2, v4}, Landroid/view/View;->setPivotX(F)V
++    invoke-virtual {v2, v4}, Landroid/view/View;->setTranslationX(F)V
++    invoke-virtual {v2, v4}, Landroid/view/View;->setTranslationY(F)V
++    const/high16 v4, 0x3f800000
++    invoke-virtual {v2, v4}, Landroid/view/View;->setScaleX(F)V
++    const/4 v4, 0x1
++    if-ne v1, v4, :apply
++    invoke-virtual {p0}, Landroid/view/View;->getRootWindowInsets()Landroid/view/WindowInsets;
++    move-result-object v1
++    if-eqz v1, :apply
++    invoke-virtual {v1}, Landroid/view/WindowInsets;->getDisplayCutout()Landroid/view/DisplayCutout;
++    move-result-object v1
++    if-eqz v1, :apply
++    invoke-virtual {v1}, Landroid/view/DisplayCutout;->getBoundingRectTop()Landroid/graphics/Rect;
++    move-result-object v1
++    iget v4, v1, Landroid/graphics/Rect;->left:I
++    invoke-virtual {v0}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
++    move-result-object v0
++    iget v5, v0, Landroid/util/DisplayMetrics;->widthPixels:I
++    div-int/lit8 v6, v5, 0x2
++    if-le v4, v6, :apply
++    iget v5, v0, Landroid/util/DisplayMetrics;->density:F
++    # Measured beyond1lte battery center: y72 versus camera glyph center y62
++    # at 420dpi. Correct the camera row's internal optical/padding offset.
++    const/high16 v6, 0x40800000
++    mul-float v6, v5, v6
++    invoke-virtual {v2, v6}, Landroid/view/View;->setTranslationY(F)V
++    const/high16 v6, -0x3f000000    # -8dp: account for the row's internal end spacing
++    mul-float/2addr v5, v6
++    float-to-int v5, v5
++    sub-int/2addr v4, v5
++    iget v5, v0, Landroid/util/DisplayMetrics;->widthPixels:I
++    sub-int/2addr v4, v5
++    int-to-float v4, v4
++    invoke-virtual {v2, v4}, Landroid/view/View;->setTranslationX(F)V
++    :apply
++    invoke-virtual {v2, v3}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
++    return-void
++.end method
+diff --git a/smali_classes3/com/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingIndicatorItemDecoration.smali b/smali_classes3/com/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingIndicatorItemDecoration.smali
+--- a/smali_classes3/com/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingIndicatorItemDecoration.smali
++++ b/smali_classes3/com/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingIndicatorItemDecoration.smali
+@@ -153,7 +153,7 @@
+ .end method
+ 
+ .method public setItemAlign(Ljava/util/List;)V
+-    .locals 2
++    .locals 1
+     .annotation system Ldalvik/annotation/Signature;
+         value = {
+             "(",
+@@ -163,36 +163,8 @@
+         }
+     .end annotation
+ 
+-    invoke-interface {p1}, Ljava/util/List;->isEmpty()Z
++    sget-object p1, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingIndicatorItemDecoration$QuickSettingIndicatorItemAlign;->END:Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingIndicatorItemDecoration$QuickSettingIndicatorItemAlign;
+ 
+-    move-result v0
+-
+-    if-eqz v0, :cond_0
+-
+-    sget-object p1, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingIndicatorItemDecoration$QuickSettingIndicatorItemAlign;->START:Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingIndicatorItemDecoration$QuickSettingIndicatorItemAlign;
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    iget-object v0, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingIndicatorItemDecoration;->mQuickSettingIndicatorItemAlignMap:Ljava/util/EnumMap;
+-
+-    invoke-interface {p1}, Ljava/util/List;->size()I
+-
+-    move-result v1
+-
+-    add-int/lit8 v1, v1, -0x1
+-
+-    invoke-interface {p1, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
+-
+-    move-result-object p1
+-
+-    invoke-virtual {v0, p1}, Ljava/util/EnumMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+-
+-    move-result-object p1
+-
+-    check-cast p1, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingIndicatorItemDecoration$QuickSettingIndicatorItemAlign;
+-
+-    :goto_0
+     iput-object p1, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingIndicatorItemDecoration;->mItemAlign:Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingIndicatorItemDecoration$QuickSettingIndicatorItemAlign;
+ 
+     return-void
+diff --git a/smali_classes3/com/sec/android/app/camera/preview/PreviewManagerImpl.smali b/smali_classes3/com/sec/android/app/camera/preview/PreviewManagerImpl.smali
+index d880ad5..9f4e0a5 100644
+--- a/smali_classes3/com/sec/android/app/camera/preview/PreviewManagerImpl.smali
++++ b/smali_classes3/com/sec/android/app/camera/preview/PreviewManagerImpl.smali
+@@ -334,6 +334,42 @@
+ 
+     :cond_7
+     :goto_3
++    # UN1CA balanced preview header: portrait 4:3 / 16:9 on right-cutout devices only.
++    sget-object v5, Lcom/sec/android/app/camera/interfaces/AspectRatio;->RATIO_4x3:Lcom/sec/android/app/camera/interfaces/AspectRatio;
++    if-lez v6, :un1ca_preview_top_done
++    if-eq v3, v5, :un1ca_preview_top_ratio
++    sget-object v5, Lcom/sec/android/app/camera/interfaces/AspectRatio;->RATIO_16x9:Lcom/sec/android/app/camera/interfaces/AspectRatio;
++    if-ne v3, v5, :un1ca_preview_top_done
++    :un1ca_preview_top_ratio
++    iget-object v5, p0, Lcom/sec/android/app/camera/preview/PreviewManagerImpl;->mCameraContext:Lcom/sec/android/app/camera/interfaces/CameraContext;
++    invoke-interface {v5}, Lcom/sec/android/app/camera/interfaces/ActivityContext;->getContext()Landroid/content/Context;
++    move-result-object v5
++    invoke-virtual {v5}, Landroid/content/Context;->getDisplay()Landroid/view/Display;
++    move-result-object v7
++    if-eqz v7, :un1ca_preview_top_done
++    invoke-virtual {v7}, Landroid/view/Display;->getCutout()Landroid/view/DisplayCutout;
++    move-result-object v7
++    if-eqz v7, :un1ca_preview_top_done
++    invoke-virtual {v7}, Landroid/view/DisplayCutout;->getBoundingRectTop()Landroid/graphics/Rect;
++    move-result-object v7
++    iget v7, v7, Landroid/graphics/Rect;->left:I
++    invoke-virtual {v5}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
++    move-result-object v5
++    invoke-virtual {v5}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
++    move-result-object v8
++    iget v8, v8, Landroid/content/res/Configuration;->orientation:I
++    const/4 v9, 0x1
++    if-ne v8, v9, :un1ca_preview_top_done
++    invoke-virtual {v5}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
++    move-result-object v5
++    iget v8, v5, Landroid/util/DisplayMetrics;->widthPixels:I
++    div-int/lit8 v8, v8, 0x2
++    if-le v7, v8, :un1ca_preview_top_done
++    iget v5, v5, Landroid/util/DisplayMetrics;->density:F
++    const/high16 v7, 0x425c0000    # 55dp = 144px at the tested 420dpi
++    mul-float/2addr v5, v7
++    float-to-int v6, v5
++    :un1ca_preview_top_done
+     const-string v5, "calculatePreviewLayoutRect, x="
+ 
+     const-string v7, ", y="
+-- 
+2.43.0
