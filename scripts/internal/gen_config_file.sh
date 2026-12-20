@@ -135,6 +135,9 @@ fi
 #   TARGET_BOOT_PARTITION_SIZE
 #     Integer containing the size in bytes of the target device boot partition size.
 #
+#   TARGET_DT_PARTITION_SIZE
+#     Integer containing the size in bytes of the target device dt partition size.
+#
 #   TARGET_DTBO_PARTITION_SIZE
 #     Integer containing the size in bytes of the target device dtbo partition size.
 #
@@ -512,6 +515,7 @@ fi
     GET_BUILD_VAR "TARGET_INCLUDE_PATCHED_VBMETA" "false"
     GET_BUILD_VAR "TARGET_KEEP_ORIGINAL_SIGN" "false"
     GET_BUILD_VAR "TARGET_BOOT_PARTITION_SIZE" "none"
+    GET_BUILD_VAR "TARGET_DT_PARTITION_SIZE" "none"
     GET_BUILD_VAR "TARGET_DTBO_PARTITION_SIZE" "none"
     GET_BUILD_VAR "TARGET_INIT_BOOT_PARTITION_SIZE" "none"
     GET_BUILD_VAR "TARGET_VENDOR_BOOT_PARTITION_SIZE" "none"
