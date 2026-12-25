@@ -1,0 +1,5 @@
+/vendor/bin u:object_r:vendor_file:s0
+/vendor/bin/hw u:object_r:vendor_file:s0
+/vendor/bin/hw/android\.hardware\.graphics\.composer@2\.3-service u:object_r:hal_graphics_composer_default_exec:s0
+/vendor/lib64 u:object_r:vendor_file:s0
+/vendor/lib64/android\.hardware\.graphics\.composer@2\.3\.so u:object_r:vendor_file:s0
