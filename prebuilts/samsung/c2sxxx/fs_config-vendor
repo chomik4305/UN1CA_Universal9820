@@ -1,0 +1,5 @@
+vendor/bin 0 2000 0751 capabilities=0x0
+vendor/bin/hw 0 2000 0751 capabilities=0x0
+vendor/bin/hw/android.hardware.graphics.composer@2.3-service 0 2000 755 capabilities=0x0
+vendor/lib64 0 2000 755 capabilities=0x0
+vendor/lib64/android.hardware.graphics.composer@2.3.so 0 0 644 capabilities=0x0
