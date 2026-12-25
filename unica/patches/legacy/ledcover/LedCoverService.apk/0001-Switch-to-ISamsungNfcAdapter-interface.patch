@@ -4,17 +4,17 @@ Date: Sat, 16 May 2026 23:01:59 +0200
 Subject: [PATCH] Switch to ISamsungNfcAdapter interface
 
 ---
- .../com/sec/android/cover/ledback/a/a/j.smali | 154 ++++++++-------
+ .../com/sec/android/cover/ledback/a/a/j.smali | 159 ++++++++-------
  .../com/sec/android/cover/ledback/a/b/j.smali | 144 +++++++-------
  .../com/sec/android/cover/ledback/a/c/j.smali |  50 ++---
  .../sec/android/cover/ledcover/a/a/k.smali    | 180 ++++++++++--------
  .../sec/android/cover/ledcover/a/b/k.smali    | 100 +++++-----
  .../sec/android/cover/ledcover/a/c/k.smali    |  74 +++----
  .../sec/android/cover/ledcover/a/e/j.smali    | 102 +++++-----
- 7 files changed, 432 insertions(+), 372 deletions(-)
+ 7 files changed, 436 insertions(+), 373 deletions(-)
 
 diff --git a/smali/com/sec/android/cover/ledback/a/a/j.smali b/smali/com/sec/android/cover/ledback/a/a/j.smali
-index 07ad093..398b13f 100644
+index 07ad093..258616e 100644
 --- a/smali/com/sec/android/cover/ledback/a/a/j.smali
 +++ b/smali/com/sec/android/cover/ledback/a/a/j.smali
 @@ -39,7 +39,7 @@
@@ -431,7 +431,7 @@ index 07ad093..398b13f 100644
  
      move-result v0
  
-@@ -2082,7 +2098,7 @@
+@@ -2082,13 +2098,13 @@
  
      move-result v0
  
@@ -440,6 +440,13 @@ index 07ad093..398b13f 100644
  
      const/4 v2, 0x3
  
+     if-ne v0, v2, :cond_4
+
+-    invoke-virtual {p0}, Lcom/sec/android/cover/ledback/a/a/j;->k()V
++    # Normal shutdown already stops LED mode when the cover is active.
+
+     iget-object v0, p0, Lcom/sec/android/cover/ledback/a/a/j;->o:Lcom/sec/android/cover/ledback/a/a/m;
+
 @@ -2247,9 +2263,9 @@
  
      iput-object v0, p0, Lcom/sec/android/cover/ledback/a/a/j;->n:Lcom/sec/android/cover/ledback/a/a/j$b;
@@ -466,7 +473,7 @@ index 07ad093..398b13f 100644
  
      move-result-object v0
  
-@@ -3244,13 +3260,9 @@
+@@ -3244,13 +3260,12 @@
  
      invoke-static {v0, v1}, La/b/a/a/c/a;->a(Ljava/lang/String;Ljava/lang/String;)V
  
@@ -478,7 +485,10 @@ index 07ad093..398b13f 100644
 +    iget-object v0, p0, Lcom/sec/android/cover/ledback/a/a/j;->f:La/a/a/a/a/b;
  
 -    invoke-virtual {p0}, Landroid/nfc/NfcAdapter;->semEnableNdefPush()Z
-+    invoke-virtual {v0}, La/a/a/a/a/b;->semEnableReaderMode()Z
++    # Ending the cover session lets Samsung NFC restore polling.
++    if-eqz v0, :recovery_done
++    invoke-virtual {v0}, La/a/a/a/a/b;->b()Z
++    :recovery_done
  
      return-void
  .end method
