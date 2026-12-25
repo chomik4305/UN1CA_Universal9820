@@ -614,6 +614,14 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
     unset VBOOT_MISSING KERNEL_MISSING
 fi
 
+# Restore Clear View window policy on devices with a type 8 cover
+if [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/etc/permissions/com.sec.feature.cover.clearcover.xml" ]; then
+    PATCHED=true
+    LOG "- Restoring Clear View cover window policy"
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/clearcover/services.jar/0001-Restore-Clear-View-cover-policy.patch"
+fi
+
 # Support legacy LED Cover level
 # - Replace deprecated 'android.nfc.NfcAdapter' APIs with 'com.samsung.android.nfc.adapter.ISamsungNfcAdapter'
 if [ -f "$WORK_DIR/system/system/priv-app/LedCoverService/LedCoverService.apk" ]; then

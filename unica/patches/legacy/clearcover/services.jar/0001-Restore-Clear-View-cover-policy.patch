@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: chomik4305 <chomikchomik000@gmail.com>
+Date: Fri, 25 Dec 2026 03:13:40 +0100
+Subject: [PATCH] Restore type 8 Clear View cover window policy
+
+--- a/smali_classes2/com/android/server/wm/WmCoverState.smali
++++ b/smali_classes2/com/android/server/wm/WmCoverState.smali
+@@ -45,6 +45,10 @@
+     :cond_0
+     iget v1, p0, Lcom/samsung/android/cover/CoverState;->type:I
+ 
++    const/16 v2, 0x8
++
++    if-eq v1, v2, :cond_1
++
+     const/16 v2, 0xf
+ 
+     if-eq v1, v2, :cond_1
+@@ -121,6 +125,10 @@
+ 
+     iget p0, p0, Lcom/samsung/android/cover/CoverState;->type:I
+ 
++    const/16 v0, 0x8
++
++    if-eq p0, v0, :pswitch_0
++
+     packed-switch p0, :pswitch_data_0
+ 
+     goto :goto_0
