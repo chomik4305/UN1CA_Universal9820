@@ -1,0 +1,8 @@
+/vendor/bin/hw/vendor\.samsung\.hardware\.snap-service u:object_r:snap_hidl_exec:s0
+/vendor/etc/vintf/manifest/vendor\.samsung\.hardware\.snap-default\.xml u:object_r:vendor_configs_file:s0
+/vendor/lib64/libsnap_compute\.so u:object_r:same_process_hal_file:s0
+/vendor/lib64/libsnap_compute_wrapper\.so u:object_r:same_process_hal_file:s0
+/vendor/lib64/libsnaplite_native\.so u:object_r:same_process_hal_file:s0
+/vendor/lib64/libsnaplite_wrapper\.so u:object_r:same_process_hal_file:s0
+/vendor/lib64/libsnap_vndk\.so u:object_r:same_process_hal_file:s0
+/vendor/lib64/vendor\.samsung\.hardware\.snap-V3-ndk\.so u:object_r:vendor_file:s0
